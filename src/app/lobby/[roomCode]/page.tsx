@@ -14,6 +14,7 @@ import { HowToPlay } from '../../components/home/HowToPlay';
 import { CrownGlyph } from '../../components/icons';
 import { haptic } from '../../utils/haptic';
 import { useLobbyMusic } from '../../hooks/useMusicDirector';
+import { useInviteShare } from '../../hooks/useInviteShare';
 import { botsNeededToFill, buildBots } from '../../utils/botFill';
 import { characterName, gameModeName, useT } from '../../i18n';
 
@@ -50,7 +51,6 @@ export default function LobbyPage() {
   const [showSettings, setShowSettings] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [copyStatus, setCopyStatus] = useState<'idle' | 'code' | 'link' | 'error'>('idle');
-  const [inviteUrl, setInviteUrl] = useState(`https://coup.8tp.dev/lobby/${roomCode}`);
   const [fillingBots, setFillingBots] = useState(false);
 
   const isHost = playerId === hostId;
@@ -74,10 +74,6 @@ export default function LobbyPage() {
       }
     };
   }, []);
-
-  useEffect(() => {
-    setInviteUrl(`${window.location.origin}/lobby/${roomCode}`);
-  }, [roomCode]);
 
   // Navigate to game when it starts
   useEffect(() => {
@@ -140,8 +136,10 @@ export default function LobbyPage() {
     copyText(roomCode, 'code');
   };
 
+  const invite = useInviteShare(roomCode, url => copyText(url, 'link'));
+
   const copyInviteLink = () => {
-    copyText(inviteUrl, 'link');
+    copyText(invite.url, 'link');
   };
 
   const handleAddBot = async (name: string, personality: import('@/shared/types').BotPersonality) => {
@@ -255,10 +253,13 @@ export default function LobbyPage() {
           <p className="lobby-copy-status" aria-live="polite">
             {copyStatus === 'code' && t('lobby.codeCopied')}
             {copyStatus === 'link' && t('lobby.linkCopied')}
-            {copyStatus === 'error' && t('lobby.copyFailed')}
+            {copyStatus === 'error' && (invite.canShare ? t('lobby.copyFailedUseCode') : t('lobby.copyFailed'))}
             {copyStatus === 'idle' && t('lobby.codeHint')}
           </p>
           <div className="lobby-share">
+            {invite.canShare && (
+              <button type="button" className="btn-primary" onClick={() => { haptic(); invite.share(); }}>{t('lobby.shareInvite')}</button>
+            )}
             <button type="button" className="btn-secondary" onClick={copyRoomCode}>{t('lobby.copyCode')}</button>
             <button type="button" className="btn-secondary" onClick={copyInviteLink}>{t('lobby.copyInviteLink')}</button>
           </div>

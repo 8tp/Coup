@@ -106,6 +106,8 @@ Not every turn visits every phase. Income resolves immediately. Coup skips to In
 | `server.ts` | Entry point: wires Express + Socket.io + Next.js |
 | `src/app/page.tsx` | Home screen UI (create/join room) |
 | `src/app/hooks/useSocket.ts` | Socket.io client hook with reconnection and session storage |
+| `src/app/utils/quickPlay.ts` | Play vs Bots: the remembered Classic/Reformation choice and the one start sequence, shared by the home screen and New game |
+| `src/app/hooks/useInviteShare.ts` | Room invite link and the native share sheet where supported (logic in `utils/inviteShare.ts`) |
 | `src/app/stores/gameStore.ts` | Zustand store: connection, room, game, chat, sound, reactions, error |
 | `src/app/stores/settingsStore.ts` | Zustand store: hapticEnabled, textSize (persisted to localStorage) |
 | `src/app/utils/haptic.ts` | Haptic feedback: vibration API with iOS Safari checkbox-switch fallback |

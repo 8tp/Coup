@@ -2798,6 +2798,11 @@
     margin-top: 0.25rem;
   }
 
+  /* The native share sheet, where there is one: the main way to invite, over the two copy buttons. */
+  .lobby-share .btn-primary {
+    grid-column: 1 / -1;
+  }
+
   .lobby-share .btn-secondary {
     min-height: 44px;
     font-size: var(--step-0);
