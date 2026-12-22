@@ -137,7 +137,7 @@ The app is designed for low-friction play:
 
 - Next.js App Router frontend served by a custom Express server.
 - Socket.io handles all real-time room and game traffic.
-- Node.js 20.19+ is the supported development/runtime baseline because the current Vite/Vitest toolchain requires it.
+- Node.js 24 is the supported development and runtime version (`engines` in `package.json`, which the host reads, and CI).
 - Server owns all game state, deck state, timers, hidden cards, and rule outcomes.
 - Clients send intents only.
 - `ActionResolver` remains pure rule/state-machine logic and emits side effects as data.

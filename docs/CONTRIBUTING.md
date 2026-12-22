@@ -33,7 +33,7 @@ Feature suggestions are welcome! Use the [Feedback / Feature Request template](h
 
 ### Prerequisites
 
-- Node.js 20.19+ (or 22.12+) to satisfy the current Vite/Vitest toolchain
+- Node.js 24, the version CI and production run
 - npm (comes with Node.js)
 - Git
 
