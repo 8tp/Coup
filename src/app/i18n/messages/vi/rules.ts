@@ -48,7 +48,7 @@ const rules: NamespaceTranslation<'rules'> = {
   forced: 'Nếu bắt đầu lượt với {forcedCoup, plural, other {từ # xu trở lên}}, bạn phải {coup}.',
 
   'reformation.whatIsHeading': '{reformation} là gì?',
-  'reformation.whatIs': '{reformation} là bản mở rộng thêm các phe, ba hành động ({convert}, {embezzle} và {examine}) và <inq>{inquisitor}</inq>. Bật nó trong cài đặt phòng chờ trước khi ván bắt đầu.',
+  'reformation.whatIs': '{reformation} là bản mở rộng thêm các phe, ba hành động ({convert}, {embezzle} và {examine}) và <inq>{inquisitor}</inq>. Chọn nó phía trên nút “Chơi với bot”, hoặc bật nó trong cài đặt phòng chờ trước khi ván bắt đầu.',
   'reformation.quickStartHeading': 'Bắt đầu nhanh',
   'reformation.quick1': 'Xem dấu phe trước khi nhắm mục tiêu: <loy>{loyalistMark}</loy> và <ref>{reformistMark}</ref>.',
   'reformation.quick2': 'Dùng {convert} để mở đường nhắm mục tiêu, cứu đồng minh, hoặc bỏ xu vào quỹ dự trữ.',

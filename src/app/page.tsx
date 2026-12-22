@@ -69,13 +69,14 @@ function HomeContent() {
   // Stable, so the sheet's focus trap isn't torn down on every re-render.
   const closeLearn = useCallback(() => setShowLearn(false), []);
 
-  // Prefill the name: the one used last time, or a suggestion on a first
-  // visit, so Play vs Bots is a single tap. A layout effect, so the field is
-  // never painted empty and then filled.
+  // The mode chosen last time, before the first paint shows the default.
   useLayoutEffect(() => {
     setQuickPlayMode(loadQuickPlayMode());
   }, []);
 
+  // Prefill the name: the one used last time, or a suggestion on a first
+  // visit, so Play vs Bots is a single tap. A layout effect, so the field is
+  // never painted empty and then filled.
   useLayoutEffect(() => {
     const saved = loadSavedPlayerName();
     if (saved) {

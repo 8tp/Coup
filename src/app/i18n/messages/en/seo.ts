@@ -84,7 +84,7 @@ const seo = {
   faqPlayersA: '{min, number} to {max, number} players. Bots can fill the empty seats, so you can also play alone.',
   /** Use the glossary's names for Reformation, Loyalist, Reformist, Coup, Assassinate, Steal, Convert, Embezzle, Treasury Reserve, Inquisitor and Ambassador. */
   faqReformationQ: 'What is the Reformation expansion?',
-  faqReformationA: 'Reformation splits the table into two factions, Loyalists and Reformists. While both factions are in play, you cannot Coup, Assassinate or Steal from your own side. It adds the Convert and Embezzle actions and the Treasury Reserve, and the Inquisitor can replace the Ambassador. The host turns it on in the lobby.',
+  faqReformationA: 'Reformation splits the table into two factions, Loyalists and Reformists. While both factions are in play, you cannot Coup, Assassinate or Steal from your own side. It adds the Convert and Embezzle actions and the Treasury Reserve, and the Inquisitor can replace the Ambassador. Pick it above Play vs Bots, or let the host turn it on in the lobby.',
   /**
    * The credit and disclaimer. Keep every name exactly as written (they are
    * names, not words) and keep "unofficial" and "not affiliated" explicit.

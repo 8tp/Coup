@@ -90,7 +90,7 @@ const rules = {
 
   // ── Reformation tab ──
   'reformation.whatIsHeading': 'What is {reformation}?',
-  'reformation.whatIs': '{reformation} is an expansion that adds factions, three actions ({convert}, {embezzle} and {examine}) and the <inq>{inquisitor}</inq>. Turn it on in the lobby settings before the game starts.',
+  'reformation.whatIs': '{reformation} is an expansion that adds factions, three actions ({convert}, {embezzle} and {examine}) and the <inq>{inquisitor}</inq>. Pick it above Play vs Bots, or turn it on in the lobby settings before the game starts.',
   'reformation.quickStartHeading': 'Quick start',
   /**
    * Quick start, step 1. {loyalistMark} and {reformistMark} are the faction

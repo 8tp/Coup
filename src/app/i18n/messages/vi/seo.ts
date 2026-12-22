@@ -31,7 +31,7 @@ const seo: NamespaceTranslation<'seo'> = {
   faqPlayersQ: 'Coup chơi được bao nhiêu người?',
   faqPlayersA: '{min, number} đến {max, number} người. Bot có thể lấp các ghế trống, nên bạn cũng có thể chơi một mình.',
   faqReformationQ: 'Bản mở rộng Cải cách (Reformation) là gì?',
-  faqReformationA: 'Cải cách chia bàn chơi thành hai phe, Bảo hoàng và Cải cách. Khi cả hai phe còn trong ván, bạn không thể Đảo chính, Ám sát hay Cướp người cùng phe. Bản này thêm hai hành động Cải đạo và Biển thủ cùng Quỹ dự trữ, và Phán quan có thể thay cho Đại sứ. Chủ phòng bật nó trong phòng chờ.',
+  faqReformationA: 'Cải cách chia bàn chơi thành hai phe, Bảo hoàng và Cải cách. Khi cả hai phe còn trong ván, bạn không thể Đảo chính, Ám sát hay Cướp người cùng phe. Bản này thêm hai hành động Cải đạo và Biển thủ cùng Quỹ dự trữ, và Phán quan có thể thay cho Đại sứ. Chọn nó phía trên nút “Chơi với bot”, hoặc chủ phòng bật nó trong phòng chờ.',
   credit: 'Coup Online là bản chuyển thể không chính thức do người hâm mộ làm từ Coup, board game do Rikki Tahta thiết kế, được La Mame Games và Indie Boards & Cards phát hành. Trang này không liên kết với các bên đó và không được họ bảo trợ.',
   languages: 'Ngôn ngữ',
   suggestion: 'Đọc bằng tiếng Việt',
