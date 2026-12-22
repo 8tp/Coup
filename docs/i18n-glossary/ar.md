@@ -84,6 +84,7 @@ two sides.
 | host | المضيف | | high |
 | bot | بوت (pl. بوتات) | Left as the loanword every Arab gamer uses; لاعب آلي only in the FAQ answer, for clarity | high |
 | spectator | متفرج / المشاهدون | | high |
+| prediction (who will win) | توقع (pl. توقعات) | "أصاب" for a right one | medium |
 | deck | الرزمة | | medium |
 | pile of lost cards ("Fallen") | المحروقة | Card-table slang for burned or discarded cards, understood across the region | low |
 | face-down / face-up | مقلوبة / مكشوفة | | high |

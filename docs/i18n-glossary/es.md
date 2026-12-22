@@ -44,6 +44,7 @@ rulebook. Unreviewed by a native speaker.
 | host | anfitrión | Generic masculine for a role. Medium-high |
 | bot | bot | Used as is in Spanish. High |
 | spectator | espectador; "mirando" in labels | High |
+| prediction (who will win) | pronóstico; "acertar" for a right one | Neutral across regions ("quiniela" is not). Medium |
 | coach (practice tips) | tutor; "consejos" | Medium |
 | pass / allow | pasar / permitir | High |
 

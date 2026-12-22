@@ -42,6 +42,9 @@ const server = {
   spectate_unavailable: 'You can only watch public games in progress.',
   too_many_spectators: 'This game has too many spectators.',
   spectator_not_found: 'That spectator is not in this room.',
+  predict_closed: 'The game is over, so picks are closed.',
+  predict_not_out: 'Only knocked-out players can pick a winner.',
+  predict_already: 'You already made your pick.',
 
   invalid_name: 'Enter a valid name.',
   name_required: 'Enter a name.',

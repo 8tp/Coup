@@ -4313,9 +4313,42 @@
 
   /* ── Watching: a knocked-out player's seat (WaitingView) ──────────── */
   .watch-panel {
+    display: flex;
+    flex-direction: column;
+    text-align: start;
+  }
+
+  .watch-body {
     display: grid;
     gap: 0.35rem;
-    text-align: start;
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* One name, one tap. The padding (physical, like the shadow, which falls to
+     the right in every language) keeps the slabs' offset shadow inside the
+     scrolling box. */
+  .watch-picks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
+    gap: 0.5rem;
+    padding: 0.15rem 4px 4px 0;
+  }
+
+  .watch-pick {
+    min-height: 44px;
+    min-width: 0;
+    padding: 0.4rem 0.5rem;
+    font-size: var(--step-0);
+    line-height: 1.15;
+  }
+
+  .watch-pick > bdi {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .watch-title {
@@ -4333,8 +4366,9 @@
 
   .watch-actions {
     display: flex;
+    flex: none;
     gap: 0.5rem;
-    margin-top: 0.35rem;
+    margin-top: 0.7rem;
   }
 
   .watch-actions > button {

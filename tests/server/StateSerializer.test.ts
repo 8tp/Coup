@@ -411,4 +411,30 @@ describe('StateSerializer', () => {
       }
     });
   });
+
+  describe('winner predictions', () => {
+    const picks = [{ playerId: 'p3', targetId: 'p1' }, { playerId: 'p4', targetId: 'p2' }];
+
+    it('sends each player only their own pick while the game runs', () => {
+      const state = createMockGameState();
+      const living = serializeForPlayer(state, 'p1', undefined, picks);
+      expect(living.myPrediction).toBeUndefined();
+      expect(living.predictions).toBeUndefined();
+      // Nothing else in the payload gives a pick away either.
+      expect(JSON.stringify(living)).toBe(JSON.stringify(serializeForPlayer(state, 'p1')));
+
+      const out = serializeForPlayer(state, 'p3', undefined, picks);
+      expect(out.myPrediction).toBe('p1');
+      expect(JSON.stringify(out)).not.toContain('p4');
+      expect(JSON.stringify(serializeForSpectator(state, 'spec-1', undefined, picks)))
+        .toBe(JSON.stringify(serializeForSpectator(state, 'spec-1')));
+    });
+
+    it('reveals every pick to everyone once the game is over', () => {
+      const state = createMockGameState({ turnPhase: TurnPhase.GameOver, status: GameStatus.Finished, winnerId: 'p1' });
+      expect(serializeForPlayer(state, 'p1', undefined, picks).predictions).toEqual(picks);
+      expect(serializeForPlayer(state, 'p3', undefined, picks).predictions).toEqual(picks);
+      expect(serializeForSpectator(state, 'spec-1', undefined, picks).predictions).toEqual(picks);
+    });
+  });
 });

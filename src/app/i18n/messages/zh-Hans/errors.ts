@@ -35,6 +35,9 @@ const errors: NamespaceTranslation<'errors'> = {
   spectate_unavailable: '只能观战正在进行的公开游戏。',
   too_many_spectators: '这局游戏的观众太多了。',
   spectator_not_found: '这位观众不在这个房间里。',
+  predict_closed: '游戏已经结束，不能再预测。',
+  predict_not_out: '只有出局的玩家可以预测赢家。',
+  predict_already: '你已经预测过了。',
 
   invalid_name: '请输入有效的名字。',
   name_required: '请输入名字。',

@@ -145,6 +145,12 @@ const game: NamespaceTranslation<'game'> = {
   'watch.newGame': 'Ván mới',
   'watch.leave': 'Rời bàn',
 
+  'predict.prompt': 'Bạn đã bị loại. Đoán xem ai sẽ thắng. Bạn chỉ được đoán một lần.{shared, select, yes { Dự đoán được giấu đến khi ván kết thúc.} other {}}',
+  'predict.group': 'Dự đoán người thắng',
+  'predict.choose': 'Đoán {name} thắng',
+  'predict.made': 'Bạn đoán {name} sẽ thắng.{shared, select, yes { Dự đoán của mọi người sẽ hiện khi ván kết thúc.} other {}}',
+  'predict.out': 'Người bạn đoán sẽ thắng, {name}, đã bị loại. Xem nốt ván, hoặc rời đi lúc nào tùy bạn.',
+
   // ── Cards ──
   'card.hidden': 'Lá ảnh hưởng đang úp',
   'card.influence': 'Lá ảnh hưởng {character}',

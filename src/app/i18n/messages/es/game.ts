@@ -132,6 +132,12 @@ const game: NamespaceTranslation<'game'> = {
   'watch.newGame': 'Nueva partida',
   'watch.leave': 'Dejar la mesa',
 
+  'predict.prompt': 'Estás fuera. Elige quién ganará. Tienes un solo pronóstico.{shared, select, yes { Queda oculto hasta que termine la partida.} other {}}',
+  'predict.group': 'Elige quién ganará',
+  'predict.choose': 'Elegir a {name}',
+  'predict.made': 'Tu pronóstico es {name}.{shared, select, yes { Los pronósticos de todos se muestran al terminar la partida.} other {}}',
+  'predict.out': 'Tu pronóstico, {name}, está fuera. Mira el resto de la partida o sal cuando quieras.',
+
   'card.hidden': 'Influencia oculta',
   'card.influence': 'Influencia: {character}',
   'card.influenceSelected': 'Influencia: {character}, seleccionada',

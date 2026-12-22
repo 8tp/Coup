@@ -14,7 +14,7 @@ import { FinalHands } from './gameover/FinalHands';
 import { GameRecap } from './gameover/GameRecap';
 import { MoreDetails } from './gameover/MoreDetails';
 import { GameOverFooter } from './gameover/GameOverFooter';
-import { bluffLine, challengeLine, finishOrLength, loserLine, readerOf, winnerLine } from './gameover/summary';
+import { bluffLine, challengeLine, finishOrLength, loserLine, predictionResult, readerOf, winnerLine } from './gameover/summary';
 import { useRecapText } from './gameover/RecapText';
 import { leaveFinishedGame } from './gameover/leaveGame';
 import { useDialogFocus } from './gameover/useDialogFocus';
@@ -49,6 +49,7 @@ export function GameOverOverlay({ gameState, isHost, onRematch, isSpectator, isP
   const challenges = useMemo(() => challengeLine(gameState), [gameState]);
   const winnerFlavor = useMemo(() => winnerLine(gameState), [gameState]);
   const loserFlavor = useMemo(() => loserLine(gameState), [gameState]);
+  const predictions = useMemo(() => predictionResult(gameState), [gameState]);
   const reader = useMemo(() => readerOf(gameState), [gameState]);
   const recapText = useRecapText(reader);
   const totalBluffs = useMemo(() => bluffSummary.reduce((sum, e) => sum + e.bluffs, 0), [bluffSummary]);
@@ -138,6 +139,7 @@ export function GameOverOverlay({ gameState, isHost, onRematch, isSpectator, isP
                     : t('gameover.titleNobodyWins')}
               </h1>
               {personal && <p className="gameover-subtitle text-coup-accent">{recapText(personal)}</p>}
+              {predictions.mine && <p className="gameover-subtitle text-coup-ink">{recapText(predictions.mine)}</p>}
             </div>
           </header>
 
@@ -157,6 +159,7 @@ export function GameOverOverlay({ gameState, isHost, onRematch, isSpectator, isP
                   bluffs={bluffs}
                   allHonest={totalBluffs === 0}
                   challenges={challenges}
+                  predictedBy={predictions.right}
                   awards={recapAwards}
                   reader={reader}
                   headingId={recapHeadingId}

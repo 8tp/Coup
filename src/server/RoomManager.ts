@@ -11,6 +11,7 @@ import { BotController } from './BotController';
 import { GameLogger } from './GameLogger';
 import { emitMetric } from './metrics';
 import { GameLogStorage } from './storage/GameLogStorage';
+import { WinnerPredictions } from './WinnerPredictions';
 
 const MAX_SPECTATORS_PER_ROOM = 10;
 
@@ -49,6 +50,8 @@ export class RoomManager {
   private afkStrikes: Map<string, number> = new Map();
   /** Server-only funnel bookkeeping per room (never sent to clients). */
   private roomMeta: Map<string, RoomMeta> = new Map();
+  /** Knocked-out players' picks for the current game. */
+  readonly predictions = new WinnerPredictions();
   private gameLogStorage: GameLogStorage | null;
   private roomEventListener: ((event: RoomEvent) => void) | null = null;
   private cleanupInterval: ReturnType<typeof setInterval>;
@@ -523,6 +526,7 @@ export class RoomManager {
 
     // Clear previous game's winner so the onStateChange guard can detect new wins
     room.lastWinnerId = undefined;
+    this.predictions.clear(roomCode);
 
     const timerMs = room.settings.actionTimerSeconds * 1000;
     const turnTimerMs = room.settings.turnTimerSeconds * 1000;
@@ -847,6 +851,7 @@ export class RoomManager {
     }
 
     room.gameState = null;
+    this.predictions.clear(roomCode);
     const meta = this.roomMeta.get(roomCode);
     if (meta) meta.currentGame = null;
 
@@ -1072,6 +1077,7 @@ export class RoomManager {
     roomPlayer.socketId = ''; // The human's socket no longer owns this seat
     this.cancelDisconnectTimer(roomCode, playerId);
     this.afkStrikes.delete(`${roomCode}:${playerId}`);
+    this.predictions.drop(roomCode, playerId);
 
     // Register with BotController (create one if needed)
     let bc = this.botControllers.get(roomCode);
@@ -1185,6 +1191,7 @@ export class RoomManager {
 
     this.rooms.delete(roomCode);
     this.chatMessages.delete(roomCode);
+    this.predictions.clear(roomCode);
     this.lastHumanActivityAt.delete(roomCode);
     this.spectators.delete(roomCode);
     if (room) this.notify({ type: 'closed', roomCode, wasPublic: room.settings.isPublic });

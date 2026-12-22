@@ -76,6 +76,7 @@ another word; **low** = a real judgment call, check first.
 | room / lobby / host | रूम / लॉबी / होस्ट | Loanwords used by Indian online games (Ludo King and others). | high |
 | bot | बॉट (plural with no number: बॉट्स) | Loanword. | high |
 | spectator | दर्शक | Natural Hindi. | high |
+| prediction (who will win) | अनुमान | Takes no gender from the player, unlike "आपने चुना/चुनी" lines about a person. | medium |
 | stats | आँकड़े | Natural Hindi. | medium |
 | bot personality / style | स्वभाव / अंदाज़ | | medium |
 | Practice coach | कोच | Loanword. | high |

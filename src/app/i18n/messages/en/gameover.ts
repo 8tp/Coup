@@ -85,6 +85,14 @@ const gameover = {
   /** Used when the log has no knockout to describe. */
   finishLasted: 'The game lasted {turns, plural, one {# turn} other {# turns}}.',
 
+  // Knocked-out players' picks for who would win (game.predict.*).
+  /** Under the title, for a reader who picked. */
+  predictRight: 'You picked the winner.',
+  predictWrong: 'You picked {name}, who lost.',
+  /** `names` is a list of one or more players; the reader appears in it as `youName`. */
+  predictNames: 'Picked the winner: {names}.',
+  predictNobody: 'Nobody picked the winner.',
+
   // Bluffs across the table. A claim is a character claimed for an action or a block; a bluff is a claim without the card.
   bluffsHonestOne: 'The one claim was honest.',
   /** `claims` is 2 or more. */

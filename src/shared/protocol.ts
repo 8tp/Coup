@@ -58,6 +58,9 @@ export interface ClientToServerEvents {
   // Reactions
   'reaction:send': (data: { reactionId: string }) => void;
 
+  // A knocked-out player's one pick for who wins
+  'game:predict_winner': (data: { targetId: string }) => void;
+
   // Rematch
   'game:rematch': () => void;
 
