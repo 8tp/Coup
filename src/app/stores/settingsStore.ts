@@ -24,6 +24,14 @@ interface SettingsStore {
   setReducedMotionEnabled: (enabled: boolean) => void;
 
   /**
+   * Table hints, on by default: the honest or bluff marks on your claims, the
+   * reason you lost a card, and the latest event on phones. Off, the table
+   * looks as it does without them.
+   */
+  tableHintsEnabled: boolean;
+  setTableHintsEnabled: (enabled: boolean) => void;
+
+  /**
    * The player's language choice, or null to match the device
    * (`navigator.languages`). `I18nBootstrap` resolves and applies it;
    * see docs/I18N.md for the full resolution order.
@@ -39,6 +47,18 @@ function readSavedLocale(): Locale | null {
     return isLocale(saved) ? saved : null;
   } catch {
     return null;
+  }
+}
+
+const TABLE_HINTS_STORAGE_KEY = 'coup_table_hints';
+
+/** On unless the player switched it off. Storage can be missing or refuse to be read. */
+function readTableHints(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    return localStorage.getItem(TABLE_HINTS_STORAGE_KEY) !== 'false';
+  } catch {
+    return true;
   }
 }
 
@@ -117,6 +137,18 @@ export const useSettingsStore = create<SettingsStore>((set) => ({
     }
     applyReducedMotionClass(enabled);
     set({ reducedMotionEnabled: enabled });
+  },
+
+  tableHintsEnabled: readTableHints(),
+  setTableHintsEnabled: (enabled) => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(TABLE_HINTS_STORAGE_KEY, String(enabled));
+      } catch {
+        // Private mode: the choice lasts for this page only.
+      }
+    }
+    set({ tableHintsEnabled: enabled });
   },
 
   locale: readSavedLocale(),
