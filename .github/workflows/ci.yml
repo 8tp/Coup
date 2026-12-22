@@ -40,5 +40,8 @@ jobs:
       - name: Build production app and server
         run: npm run build
 
+      - name: Start the production server and check that it answers
+        run: npm run smoke
+
       - name: Check production dependencies for high-severity advisories
         run: npm audit --omit=dev --audit-level=high

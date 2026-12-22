@@ -22,6 +22,7 @@
     "typecheck:server": "tsc --project tsconfig.server.json --noEmit",
     "typecheck:test": "tsc --project tsconfig.test.json --noEmit",
     "typecheck:scripts": "tsc --project tsconfig.scripts.json --noEmit",
+    "smoke": "tsx scripts/smoke.ts",
     "test": "vitest run",
     "test:e2e": "vitest run tests/e2e",
     "test:watch": "vitest",
