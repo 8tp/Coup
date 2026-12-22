@@ -57,6 +57,11 @@ const gameover: NamespaceTranslation<'gameover'> = {
   finishLastCard: '{player, select, you {你} other {{player} }}在第 {turn} 回合失去了最后一张牌。',
   finishLasted: '这局游戏持续了 {turns, plural, other {# 个回合}}。',
 
+  predictRight: '你猜中了赢家。',
+  predictWrong: '你预测 {name} 会赢，没有猜中。',
+  predictNames: '猜中赢家：{names}。',
+  predictNobody: '没有人猜中赢家。',
+
   bluffsHonestOne: '唯一的一次声称是真的。',
   bluffsHonestAll: '全部 {claims, plural, other {# 次声称}}都是真的。',
   bluffsOneCaught: '{claims, plural, other {# 次声称}}中有 1 次是诈唬，被识破了。',

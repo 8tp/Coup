@@ -54,6 +54,11 @@ const gameover: NamespaceTranslation<'gameover'> = {
   finishLastCard: '{player, select, you {Você perdeu sua última carta} other {{player} perdeu a última carta}} no turno {turn}.',
   finishLasted: 'A partida durou {turns, plural, =0 {# turnos} one {# turno} other {# turnos}}.',
 
+  predictRight: 'Você acertou quem ia vencer.',
+  predictWrong: 'Seu palpite foi {name}. Você errou.',
+  predictNames: 'Acertaram quem ia vencer: {names}.',
+  predictNobody: 'Ninguém acertou quem ia vencer.',
+
   bluffsHonestOne: 'A única alegação era verdade.',
   bluffsHonestAll: '{claims, plural, =0 {As # alegações eram verdade.} one {A # alegação era verdade.} other {As # alegações eram verdade.}}',
   bluffsOneCaught: '1 de {claims, plural, other {# alegações}} era blefe. Foi descoberto.',

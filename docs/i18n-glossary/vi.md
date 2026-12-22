@@ -96,6 +96,7 @@ speaks Vietnamese natively has reviewed this yet, so treat it as a first draft.
 | room, lobby, host | phòng, phòng chờ, chủ phòng | | High |
 | bot | bot | Vietnamese players say "bot". Computer player in prose is "người chơi máy". | High |
 | spectator | người xem | | High |
+| prediction (who will win) | dự đoán (noun), đoán (verb) | | Medium |
 | reaction | biểu cảm | | Medium-high |
 | deck | chồng bài | | High |
 | coach (practice) | huấn luyện viên, "HLV" on the tag | | Medium |

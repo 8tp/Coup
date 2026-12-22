@@ -8,13 +8,14 @@ import {
   ClientExamineState,
   RoomPlayer,
   TurnPhase,
+  WinnerPrediction,
 } from '../shared/types';
 
 /**
  * Converts full server-side game state into a spectator view.
  * Hides all unrevealed cards, no exchange/examine info, no myId.
  */
-export function serializeForSpectator(state: GameState, spectatorId: string, roomPlayers?: RoomPlayer[]): ClientGameState {
+export function serializeForSpectator(state: GameState, spectatorId: string, roomPlayers?: RoomPlayer[], predictions: WinnerPrediction[] = []): ClientGameState {
   const isGameOver = state.turnPhase === TurnPhase.GameOver;
   return {
     roomCode: state.roomCode,
@@ -42,6 +43,7 @@ export function serializeForSpectator(state: GameState, spectatorId: string, roo
     gameMode: state.gameMode,
     useInquisitor: state.useInquisitor,
     treasuryReserve: state.treasuryReserve,
+    ...(isGameOver && { predictions }),
   };
 }
 
@@ -49,7 +51,7 @@ export function serializeForSpectator(state: GameState, spectatorId: string, roo
  * Converts full server-side game state into a per-player client view.
  * Hides other players' unrevealed cards and restricts exchange info.
  */
-export function serializeForPlayer(state: GameState, playerId: string, roomPlayers?: RoomPlayer[]): ClientGameState {
+export function serializeForPlayer(state: GameState, playerId: string, roomPlayers?: RoomPlayer[], predictions: WinnerPrediction[] = []): ClientGameState {
   const isGameOver = state.turnPhase === TurnPhase.GameOver;
   return {
     roomCode: state.roomCode,
@@ -77,6 +79,9 @@ export function serializeForPlayer(state: GameState, playerId: string, roomPlaye
     gameMode: state.gameMode,
     useInquisitor: state.useInquisitor,
     treasuryReserve: state.treasuryReserve,
+    // Your own pick only, until the game is over: see WinnerPredictions.
+    myPrediction: predictions.find(p => p.playerId === playerId)?.targetId,
+    ...(isGameOver && { predictions }),
   };
 }
 

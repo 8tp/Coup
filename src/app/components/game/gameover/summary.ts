@@ -77,6 +77,31 @@ export function readerOf(state: ClientGameState): Reader {
   return { myId: state.myId, names: new Map(state.players.map(p => [p.id, p.name])) };
 }
 
+export interface PredictionResult {
+  /** The line for a reader who picked: right, or who they picked instead. */
+  mine: RecapMessage | null;
+  /**
+   * Everyone who picked the winner, the reader first. Null when nobody else
+   * picked: the reader's own line already says it all.
+   */
+  right: string[] | null;
+}
+
+/** Who called it, from the picks the server reveals once the game is over. */
+export function predictionResult(state: ClientGameState): PredictionResult {
+  const picks = state.predictions ?? [];
+  const mine = picks.find(p => p.playerId === state.myId);
+  const right = picks.filter(p => p.targetId === state.winnerId).map(p => p.playerId);
+  return {
+    mine: !mine ? null
+      : mine.targetId === state.winnerId ? { key: 'predictRight' }
+      : { key: 'predictWrong', params: { name: player(mine.targetId) } },
+    right: picks.some(p => p !== mine)
+      ? right.sort((a, b) => Number(b === state.myId) - Number(a === state.myId))
+      : null,
+  };
+}
+
 /** The turn each player went out on, read from the log's `elimination` lines. */
 export function eliminationTurns(state: ClientGameState): Map<string, number> {
   const turns = new Map<string, number>();

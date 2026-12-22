@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createServer, Server as HttpServer } from 'http';
 import { AddressInfo } from 'net';
 import { Server as SocketServer } from 'socket.io';
@@ -6,6 +6,8 @@ import { io as createClient, Socket as ClientSocket } from 'socket.io-client';
 import { SocketHandler } from '@/server/SocketHandler';
 import { RoomManager } from '@/server/RoomManager';
 import { ActionType, ClientGameState, ClientRoomPlayer, ClientSpectator, GameMode, GameStatus, RoomSettings, TurnPhase } from '@/shared/types';
+import { quickPlayRules, startQuickPlay } from '@/app/utils/quickPlay';
+import { METRIC_PREFIX } from '@/server/metrics';
 import { ClientToServerEvents, RoomResponse, ServerToClientEvents } from '@/shared/protocol';
 
 type TestSocket = ClientSocket<ServerToClientEvents, ClientToServerEvents>;
@@ -356,6 +358,54 @@ describe('browser socket E2E flow', () => {
     expect(state.gameMode).toBe(GameMode.Reformation);
     expect(state.useInquisitor).toBe(true);
     expect(new Set(state.players.map(player => player.faction)).size).toBe(2);
+  });
+
+  it('Play vs Bots deals the chosen mode, and a rematch keeps it', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      const me = await connectClient();
+      const ack = async (event: string, data: unknown) => {
+        const response = await emitAck<{ success: boolean; error?: string }>(me, event, data);
+        if (!response.success) throw new Error(response.error);
+      };
+      const inReformation = (label: string) => waitForState(
+        me,
+        state => state.status === GameStatus.InProgress && state.gameMode === GameMode.Reformation && state.useInquisitor,
+        label,
+      );
+
+      const firstGame = inReformation('quick play in Reformation');
+      const { roomCode } = await startQuickPlay({
+        createRoom: async (playerName, isPublic, origin) => {
+          const response = await emitAck<RoomResponse>(me, 'room:create', { playerName, isPublic, origin });
+          return { roomCode: response.roomCode!, playerId: response.playerId! };
+        },
+        updateRoomSettings: settings => ack('room:update_settings', { settings }),
+        addBots: bots => ack('bot:add_many', { bots }),
+        startGame: () => { me.emit('game:start'); },
+        leaveRoom: () => { me.emit('room:leave'); },
+      }, 'Solo Player', quickPlayRules(GameMode.Reformation));
+      expect((await firstGame).players).toHaveLength(4);
+
+      roomManager.getEngine(roomCode)!.game.status = GameStatus.Finished;
+      const backInLobby = waitForEvent(me, 'game:rematch_to_lobby', 'rematch to lobby');
+      me.emit('game:rematch');
+      await backInLobby;
+      const secondGame = inReformation('rematch in Reformation');
+      me.emit('game:start');
+      await secondGame;
+
+      const started = log.mock.calls
+        .map(args => String(args[0]))
+        .filter(line => line.startsWith(METRIC_PREFIX))
+        .map(line => JSON.parse(line.slice(METRIC_PREFIX.length + 1)))
+        .filter(metric => metric.event === 'game_started');
+      expect(started).toMatchObject([0, 1].map(rematchIndex => ({
+        gameMode: 'Reformation', useInquisitor: true, viaQuickPlay: true, practice: false, rematchIndex,
+      })));
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it('rejects non-host rematch requests', async () => {

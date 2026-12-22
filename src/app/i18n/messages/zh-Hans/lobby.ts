@@ -87,6 +87,10 @@ const lobby: NamespaceTranslation<'lobby'> = {
   copied: '已复制',
   copyLink: '复制链接',
   copyLinkFailed: '复制失败，请手动选中上面的链接。',
+
+  shareInvite: '分享邀请',
+  shareText: '来和我玩 Coup《政变》。房间码：{code}',
+  copyFailedUseCode: '复制失败。朋友可以用上面的房间码加入。',
 };
 
 export default lobby;

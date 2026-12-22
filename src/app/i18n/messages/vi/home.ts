@@ -12,6 +12,7 @@ const home: NamespaceTranslation<'home'> = {
   nameLabel: 'Tên của bạn',
   playVsBots: 'Chơi với bot',
   playVsBotsSub: 'Vào ngay · {count, plural, other {# đối thủ}}',
+  reformationAdds: '{reformation} thêm hai phe và {inquisitor}, nhân vật có thể xem một lá của đối thủ.',
   dealing: 'Đang chia bài…',
   createRoom: 'Tạo phòng',
   joinRoom: 'Vào phòng',

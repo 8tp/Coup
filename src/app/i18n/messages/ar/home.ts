@@ -12,6 +12,7 @@ const home: NamespaceTranslation<'home'> = {
   nameLabel: 'اسمك',
   playVsBots: 'اللعب ضد البوتات',
   playVsBotsSub: 'تبدأ فورًا · {count, plural, zero {# خصم} one {خصم واحد} two {خصمان} few {# خصوم} many {# خصمًا} other {# خصم}}',
+  reformationAdds: 'تضيف توسعة {reformation} فصيلين و{inquisitor} الذي يمكنه رؤية ورقة لخصم.',
   dealing: 'جارٍ التوزيع…',
   createRoom: 'إنشاء غرفة',
   joinRoom: 'دخول غرفة',

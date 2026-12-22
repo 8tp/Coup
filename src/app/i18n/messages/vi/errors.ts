@@ -35,6 +35,9 @@ const errors: NamespaceTranslation<'errors'> = {
   spectate_unavailable: 'Bạn chỉ xem được các ván công khai đang diễn ra.',
   too_many_spectators: 'Ván này có quá nhiều người xem.',
   spectator_not_found: 'Người xem đó không ở trong phòng.',
+  predict_closed: 'Ván đã kết thúc nên không thể dự đoán nữa.',
+  predict_not_out: 'Chỉ người đã bị loại mới được dự đoán.',
+  predict_already: 'Bạn đã dự đoán rồi.',
 
   invalid_name: 'Nhập một cái tên hợp lệ.',
   name_required: 'Nhập tên.',

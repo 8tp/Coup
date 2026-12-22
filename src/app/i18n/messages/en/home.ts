@@ -20,6 +20,11 @@ const home = {
   /** The main button: start a game against bots at once. Keep it short. */
   playVsBots: 'Play vs Bots',
   playVsBotsSub: 'Starts now · {count, plural, one {# opponent} other {# opponents}}',
+  /**
+   * Under the Classic / Reformation choice above Play vs Bots, whichever is chosen: what the expansion adds.
+   * `{reformation}` and `{inquisitor}` are the glossary's names. Two lines at most on a phone.
+   */
+  reformationAdds: "{reformation} adds two factions and the {inquisitor}, who can look at an opponent's card.",
   /** Shown on a button while the game is being set up (cards being dealt). */
   dealing: 'Dealing…',
   /** Button that opens the create-room options. Verb phrase. */

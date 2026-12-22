@@ -32,7 +32,7 @@ const seo: NamespaceTranslation<'seo'> = {
   faqPlayersQ: '政变桌游几个人玩？',
   faqPlayersA: '{min, number}–{max, number} 人。空位可以用人机补上，所以一个人也能玩。',
   faqReformationQ: '《政变》的宗教改革扩展是什么？',
-  faqReformationA: '宗教改革扩展把牌桌分成两个阵营：保皇派和改革派。只要两个阵营都还在场，你就不能对自己阵营的人发动政变、暗杀或勒索。它加入了改宗和贪污两个行动以及储备金，还可以用宗教裁判官替换大使。由房主在房间里开启。',
+  faqReformationA: '宗教改革扩展把牌桌分成两个阵营：保皇派和改革派。只要两个阵营都还在场，你就不能对自己阵营的人发动政变、暗杀或勒索。它加入了改宗和贪污两个行动以及储备金，还可以用宗教裁判官替换大使。在“人机对战”按钮上方选择，或由房主在房间里开启。',
   credit: 'Coup Online 是玩家自制的非官方改编作品，原作是由 Rikki Tahta 设计、La Mame Games 和 Indie Boards & Cards 出版的卡牌游戏 Coup《政变》。本站与上述各方没有关联，也未获得其认可。',
   languages: '语言',
   suggestion: '查看简体中文版',

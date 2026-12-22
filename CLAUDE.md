@@ -99,6 +99,7 @@ Not every turn visits every phase. Income resolves immediately. Coup skips to In
 | `src/server/RoomManager.ts` | Room lifecycle: create, join, rejoin, leave, cleanup (24h TTL), chat storage, rematch reset, bot management |
 | `src/server/SocketHandler.ts` | Socket.io event routing: validates context, delegates to engine |
 | `src/server/StateSerializer.ts` | Per-player state filtering before sending to clients |
+| `src/server/WinnerPredictions.ts` | Knocked-out players' one pick for who wins (`game:predict_winner`): validation and per-room storage. Private until game over (`StateSerializer`), cleared on rematch |
 | `src/server/feedback.ts` | In-game feedback: validation and sanitizing, per-connection and global rate limits, PII-free context, `[feedback] {json}` log line |
 | `src/server/storage/PostgresFeedbackStorage.ts` | `coup_feedback` table (only when `DATABASE_URL` is set); `listRecent` backs `npm run feedback` |
 | `src/shared/feedbackTypes.ts` | Feedback kinds, client/room context, record and ack types |
@@ -109,6 +110,8 @@ Not every turn visits every phase. Income resolves immediately. Coup skips to In
 | `server.ts` | Entry point: wires Express + Socket.io + Next.js |
 | `src/app/page.tsx` | Home screen UI (create/join room) |
 | `src/app/hooks/useSocket.ts` | Socket.io client hook with reconnection and session storage |
+| `src/app/utils/quickPlay.ts` | Play vs Bots: the remembered Classic/Reformation choice and the one start sequence, shared by the home screen and New game |
+| `src/app/hooks/useInviteShare.ts` | Room invite link and the native share sheet where supported (logic in `utils/inviteShare.ts`) |
 | `src/app/stores/gameStore.ts` | Zustand store: connection, room, game, chat, sound, reactions, error |
 | `src/app/stores/settingsStore.ts` | Zustand store: hapticEnabled, textSize (persisted to localStorage) |
 | `src/app/utils/haptic.ts` | Haptic feedback: vibration API with iOS Safari checkbox-switch fallback |

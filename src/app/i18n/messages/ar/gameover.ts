@@ -54,6 +54,11 @@ const gameover: NamespaceTranslation<'gameover'> = {
   finishLastCard: '{player, select, you {خسرت ورقتك الأخيرة} other {خسر {player} ورقته الأخيرة}} في الدور {turn}.',
   finishLasted: '{turns, plural, zero {استمرت اللعبة # دور.} one {استمرت اللعبة دورًا واحدًا.} two {استمرت اللعبة دورين.} few {استمرت اللعبة # أدوار.} many {استمرت اللعبة # دورًا.} other {استمرت اللعبة # دور.}}',
 
+  predictRight: 'أصبت في توقع الفائز.',
+  predictWrong: 'توقعت فوز {name}، ولم يصب توقعك.',
+  predictNames: 'أصحاب التوقع الصحيح: {names}.',
+  predictNobody: 'لم يصب أحد في توقع الفائز.',
+
   bluffsHonestOne: 'كان الادعاء الوحيد صادقًا.',
   bluffsHonestAll: '{claims, plural, one {كان الادعاء صادقًا.} two {كان الادعاءان صادقين.} other {كانت كل الادعاءات صادقة، وعددها #.}}',
   bluffsOneCaught: '{claims, plural, one {كان الادعاء الوحيد خدعة، وقد انكشفت.} two {كان أحد الادعاءين خدعة، وقد انكشفت.} few {كان واحد من # ادعاءات خدعة، وقد انكشفت.} many {كان واحد من # ادعاءً خدعة، وقد انكشفت.} other {كان واحد من # ادعاء خدعة، وقد انكشفت.}}',

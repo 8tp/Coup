@@ -87,6 +87,10 @@ const lobby: NamespaceTranslation<'lobby'> = {
   copied: 'कॉपी हो गया',
   copyLink: 'लिंक कॉपी करें',
   copyLinkFailed: 'कॉपी नहीं हुआ। ऊपर का लिंक चुनें।',
+
+  shareInvite: 'इनवाइट शेयर करें',
+  shareText: 'मेरे साथ Coup खेलें। रूम कोड: {code}',
+  copyFailedUseCode: 'कॉपी नहीं हुआ। दोस्त ऊपर के कोड से जुड़ सकते हैं।',
 };
 
 export default lobby;

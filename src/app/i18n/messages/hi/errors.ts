@@ -39,6 +39,9 @@ const errors: NamespaceTranslation<'errors'> = {
   spectate_unavailable: 'सिर्फ़ चल रहे पब्लिक गेम देखे जा सकते हैं।',
   too_many_spectators: 'इस गेम में पहले ही बहुत दर्शक हैं।',
   spectator_not_found: 'यह दर्शक इस रूम में नहीं है।',
+  predict_closed: 'गेम ख़त्म हो गया। अब अनुमान नहीं लगाया जा सकता।',
+  predict_not_out: 'अनुमान सिर्फ़ बाहर हो चुके खिलाड़ी लगा सकते हैं।',
+  predict_already: 'आपका अनुमान पहले ही दर्ज है।',
 
   invalid_name: 'सही नाम डालें।',
   name_required: 'नाम डालें।',

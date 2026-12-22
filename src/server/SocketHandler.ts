@@ -265,7 +265,7 @@ export class SocketHandler {
         const engine = this.roomManager.getEngine(code);
         if (engine && engine.game.getPlayer(result.player.id)) {
           const state = engine.getFullState();
-          socket.emit('game:state', serializeForPlayer(state, result.player.id, result.room.players));
+          socket.emit('game:state', serializeForPlayer(state, result.player.id, result.room.players, this.roomManager.predictions.forRoom(result.room.code)));
         }
 
         // Send chat history
@@ -418,7 +418,7 @@ export class SocketHandler {
         const engine = this.roomManager.getEngine(code);
         if (engine) {
           const state = engine.getFullState();
-          socket.emit('game:state', serializeForSpectator(state, result.spectatorId, room.players));
+          socket.emit('game:state', serializeForSpectator(state, result.spectatorId, room.players, this.roomManager.predictions.forRoom(room.code)));
         }
 
         // Send chat history
@@ -1028,6 +1028,30 @@ export class SocketHandler {
       if (error) socket.emit('game:error', serverErrorPayload(error));
     });
 
+    socket.on('game:predict_winner', (data) => {
+      if (!this.checkRateLimit(socket.id, 'game:action', RATE_LIMIT_GAME_ACTION_MS)) {
+        socket.emit('game:error', serverErrorPayload('Too many requests, please wait'));
+        return;
+      }
+
+      const ctx = this.getGameContext(socket);
+      if (!ctx) return;
+
+      if (!data || typeof data.targetId !== 'string') {
+        socket.emit('game:error', serverErrorPayload('Invalid target'));
+        return;
+      }
+
+      const { predictions } = this.roomManager;
+      const error = predictions.pick(ctx.room.code, ctx.engine.game, ctx.player.id, data.targetId);
+      if (error) {
+        socket.emit('game:error', serverErrorPayload(error));
+        return;
+      }
+      // Only the picker hears about it: picks stay private until the game is over.
+      socket.emit('game:state', serializeForPlayer(ctx.engine.getFullState(), ctx.player.id, ctx.room.players, predictions.forRoom(ctx.room.code)));
+    });
+
     socket.on('disconnect', () => {
       this.untrackConnection(socket);
       this.socketRateLimits.delete(socket.id);
@@ -1231,16 +1255,17 @@ export class SocketHandler {
     // Send personalized state to each human player seated in this game
     // (players who joined after it finished wait in the lobby view instead)
     const seatedIds = new Set(state.players.map(p => p.id));
+    const predictions = this.roomManager.predictions.forRoom(room.code);
     for (const player of room.players) {
       if (!player.connected || player.isBot || !seatedIds.has(player.id)) continue;
-      const clientState = serializeForPlayer(state, player.id, room.players);
+      const clientState = serializeForPlayer(state, player.id, room.players, predictions);
       this.io.to(player.socketId).emit('game:state', clientState);
     }
 
     // Send spectator view to each spectator
     const spectators = this.roomManager.getSpectators(roomCode);
     for (const spectator of spectators) {
-      const spectatorState = serializeForSpectator(state, spectator.id, room.players);
+      const spectatorState = serializeForSpectator(state, spectator.id, room.players, predictions);
       this.io.to(spectator.socketId).emit('game:state', spectatorState);
     }
 

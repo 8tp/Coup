@@ -48,7 +48,7 @@ const rules: NamespaceTranslation<'rules'> = {
   'forced': 'إذا بدأت دورك ومعك {forcedCoup, plural, zero {# عملة أو أكثر} one {عملة واحدة أو أكثر} two {عملتان أو أكثر} few {# عملات أو أكثر} many {# عملة أو أكثر} other {# عملة أو أكثر}}، فعليك تنفيذ {coup}.',
 
   'reformation.whatIsHeading': 'ما هي توسعة {reformation}؟',
-  'reformation.whatIs': 'تضيف توسعة {reformation} الفصائل، وثلاث حركات ({convert} و{embezzle} و{examine})، و<inq>{inquisitor}</inq>. يمكن تفعيلها في إعدادات الغرفة قبل بدء اللعبة.',
+  'reformation.whatIs': 'تضيف توسعة {reformation} الفصائل، وثلاث حركات ({convert} و{embezzle} و{examine})، و<inq>{inquisitor}</inq>. اخترها فوق زر «اللعب ضد البوتات»، أو فعّلها في إعدادات الغرفة قبل بدء اللعبة.',
   'reformation.quickStartHeading': 'بداية سريعة',
   'reformation.quick1': 'علامات الفصائل تهم قبل الاستهداف: <loy>{loyalistMark}</loy> و<ref>{reformistMark}</ref>.',
   'reformation.quick2': '{convert} يصلح الاستهداف، أو ينقذ حليفًا، أو يضع عملات في الاحتياطي.',

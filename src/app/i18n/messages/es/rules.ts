@@ -52,7 +52,7 @@ const rules: NamespaceTranslation<'rules'> = {
   forced: 'Si empiezas tu turno con {forcedCoup, plural, one {# moneda o más} other {# monedas o más}}, tienes que lanzar un {coup}.',
 
   'reformation.whatIsHeading': 'Qué es {reformation}',
-  'reformation.whatIs': '{reformation} es una expansión que añade facciones, tres acciones ({convert}, {embezzle} e {examine}) y el <inq>{inquisitor}</inq>. Actívala en los ajustes de la sala antes de empezar la partida.',
+  'reformation.whatIs': '{reformation} es una expansión que añade facciones, tres acciones ({convert}, {embezzle} e {examine}) y el <inq>{inquisitor}</inq>. Elígela encima de “Jugar con bots” o actívala en los ajustes de la sala antes de empezar la partida.',
   'reformation.quickStartHeading': 'Guía rápida',
   'reformation.quick1': 'Mira las marcas de facción antes de elegir un objetivo: <loy>{loyalistMark}</loy> y <ref>{reformistMark}</ref>.',
   'reformation.quick2': 'Usa la {convert} para poder elegir objetivo, salvar a un aliado o meter monedas en la Reserva.',

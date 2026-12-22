@@ -245,6 +245,16 @@ export interface ClientGameState {
   gameMode: GameMode;
   useInquisitor: boolean;
   treasuryReserve: number;
+  /** Who this client picked to win after being knocked out. Never anyone else's pick. */
+  myPrediction?: string;
+  /** Everyone's picks, sent only once the game is over. */
+  predictions?: WinnerPrediction[];
+}
+
+/** A knocked-out player's one pick for who wins the game. */
+export interface WinnerPrediction {
+  playerId: string;
+  targetId: string;
 }
 
 export interface ClientPlayerState {

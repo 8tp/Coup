@@ -56,6 +56,11 @@ const gameover: NamespaceTranslation<'gameover'> = {
   finishLastCard: '{player, select, you {आपका} other {{player} का}} आख़िरी कार्ड बारी {turn} पर गया।',
   finishLasted: 'गेम {turns, plural, one {# बारी} other {# बारियों}} तक चला।',
 
+  predictRight: 'आपका अनुमान सही निकला।',
+  predictWrong: 'आपका अनुमान {name} की जीत का था। वह ग़लत निकला।',
+  predictNames: 'सही अनुमान: {names}।',
+  predictNobody: 'किसी का अनुमान सही नहीं निकला।',
+
   bluffsHonestOne: 'इकलौता दावा सच्चा था।',
   bluffsHonestAll: '{claims, plural, one {# दावा सच्चा था।} other {सभी # दावे सच्चे थे।}}',
   bluffsOneCaught: '{claims, plural, one {# दावे} other {# दावों}} में से 1 ब्लफ़ था। वह पकड़ा गया।',

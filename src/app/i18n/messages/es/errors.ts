@@ -35,6 +35,9 @@ const errors: NamespaceTranslation<'errors'> = {
   spectate_unavailable: 'Solo puedes mirar partidas públicas en curso.',
   too_many_spectators: 'Esta partida tiene demasiados espectadores.',
   spectator_not_found: 'Ese espectador no está en esta sala.',
+  predict_closed: 'La partida terminó. Ya no se puede hacer un pronóstico.',
+  predict_not_out: 'Solo quien está fuera puede hacer un pronóstico.',
+  predict_already: 'Ya hiciste tu pronóstico.',
 
   invalid_name: 'Escribe un nombre válido.',
   name_required: 'Escribe un nombre.',
