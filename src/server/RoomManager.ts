@@ -1,8 +1,9 @@
 import { randomInt, randomBytes, randomUUID } from 'crypto';
 import { BotPersonality, BotReplaceReason, ChatMessage, GameMode, GameStatus, PublicRoomInfo, Room, RoomOrigin, RoomPlayer, RoomSettings, Spectator } from '../shared/types';
 import { AFK_TIMEOUTS_BEFORE_REPLACE, CHAT_MAX_HISTORY, CHAT_MAX_MESSAGE_CODE_UNITS, CHAT_MAX_MESSAGE_LENGTH, CHAT_RATE_LIMIT_MS, DEFAULT_ROOM_SETTINGS, DISCONNECT_BOT_REPLACE_MS, INACTIVE_ROOM_CLEANUP_MS, LOBBY_DISCONNECT_GRACE_MS, MAX_ACTION_TIMER, MAX_BOT_REACTION_SECONDS, MAX_PLAYERS, MAX_TURN_TIMER, MIN_ACTION_TIMER, MIN_BOT_REACTION_SECONDS, MIN_PLAYERS, MIN_TURN_TIMER, PUBLIC_ROOM_LIST_MAX, REACTION_RATE_LIMIT_MS } from '../shared/constants';
-import { RoomCloseReason, RoomMeta } from '../shared/metricTypes';
+import { LocaleCounts, RoomCloseReason, RoomMeta } from '../shared/metricTypes';
 import { GameLog } from '../shared/gameLogTypes';
+import { isLocale, type Locale } from '../shared/i18n/locales';
 import { logMsg } from '../shared/i18n/logMessages';
 import { graphemeLength, nameKey } from '../shared/textLimits';
 import { FeedbackRoomSnapshot, FeedbackRoomState, FeedbackSenderStatus } from '../shared/feedbackTypes';
@@ -49,6 +50,12 @@ export class RoomManager {
   private afkStrikes: Map<string, number> = new Map();
   /** Server-only funnel bookkeeping per room (never sent to clients). */
   private roomMeta: Map<string, RoomMeta> = new Map();
+  /**
+   * The language each human's client reported, in memory only and apart from
+   * the player objects, so no broadcast, log line or stored game can carry it.
+   * Only `countLocales` reads it.
+   */
+  private locales: WeakMap<RoomPlayer | Spectator, Locale> = new WeakMap();
   private gameLogStorage: GameLogStorage | null;
   private roomEventListener: ((event: RoomEvent) => void) | null = null;
   private cleanupInterval: ReturnType<typeof setInterval>;
@@ -88,7 +95,7 @@ export class RoomManager {
     this.lastHumanActivityAt.set(roomCode.toUpperCase(), Date.now());
   }
 
-  createRoom(playerName: string, socketId: string, isPublic?: boolean, origin: RoomOrigin = 'standard'): { room: Room; playerId: string; sessionToken: string } {
+  createRoom(playerName: string, socketId: string, isPublic?: boolean, origin: RoomOrigin = 'standard', locale?: unknown): { room: Room; playerId: string; sessionToken: string } {
     const code = this.generateRoomCode();
     const playerId = randomUUID();
     const sessionToken = randomBytes(32).toString('hex');
@@ -111,6 +118,7 @@ export class RoomManager {
     };
 
     this.rooms.set(code, room);
+    this.rememberLocale(room.players[0], locale);
     this.lastHumanActivityAt.set(code, Date.now());
     const meta = this.createMeta(origin);
     this.roomMeta.set(code, meta);
@@ -134,6 +142,7 @@ export class RoomManager {
     roomCode: string,
     playerName: string,
     socketId: string,
+    locale?: unknown,
   ): { room: Room; playerId: string; sessionToken: string } | { error: string } {
     if (this.hasSocketMembership(socketId)) return { error: 'Socket is already a room member' };
     const room = this.rooms.get(roomCode.toUpperCase());
@@ -150,13 +159,15 @@ export class RoomManager {
 
     const playerId = randomUUID();
     const sessionToken = randomBytes(32).toString('hex');
-    room.players.push({
+    const player: RoomPlayer = {
       id: playerId,
       name: playerName,
       socketId,
       connected: true,
       sessionToken,
-    });
+    };
+    room.players.push(player);
+    this.rememberLocale(player, locale);
 
     this.lastHumanActivityAt.set(roomCode.toUpperCase(), Date.now());
     return { room, playerId, sessionToken };
@@ -551,6 +562,7 @@ export class RoomManager {
     const startedAt = Date.now();
     const bots = room.players.filter(p => p.isBot);
     const humans = room.players.length - bots.length;
+    const locales = this.countLocales(room.players);
     const rematchIndex = meta.gamesStarted;
     meta.gamesStarted += 1;
     meta.currentGame = {
@@ -558,6 +570,7 @@ export class RoomManager {
       startedAt,
       humans,
       bots: bots.length,
+      locales,
       rematchIndex,
       finishedRecorded: false,
     };
@@ -568,6 +581,7 @@ export class RoomManager {
       players: room.players.length,
       humans,
       bots: bots.length,
+      locales,
       botPersonalities: bots.map(b => b.personality ?? 'random'),
       disconnectedHumans: disconnectedHumans.length,
       gameMode: room.settings.gameMode,
@@ -610,6 +624,7 @@ export class RoomManager {
     log.useInquisitor = room.settings.useInquisitor;
     log.humansAtStart = current.humans;
     log.botsAtStart = current.bots;
+    log.locales = current.locales;
 
     const winner = room.players.find(p => p.id === engine.game.winnerId);
     const gamePlayerIds = new Set(engine.game.players.map(p => p.id));
@@ -623,6 +638,7 @@ export class RoomManager {
       winnerWasReplaced: !!winner?.replacedByBot,
       humans: current.humans,
       bots: current.bots,
+      locales: current.locales,
       replacedByBot: room.players.filter(p => p.replacedByBot && gamePlayerIds.has(p.id)).length,
       eliminations: log.players.filter(p => p.eliminationOrder !== null).length,
       gameMode: room.settings.gameMode,
@@ -736,6 +752,20 @@ export class RoomManager {
       humans: room.players.length - bots,
       bots,
     };
+  }
+
+  /** Keep a client's self-reported language if it is one we know; anything else stays unknown. */
+  private rememberLocale(who: RoomPlayer | Spectator, locale: unknown): void {
+    if (isLocale(locale)) this.locales.set(who, locale);
+  }
+
+  /** Human seats per language, in alphabetical order so the order says nothing about the seating. */
+  private countLocales(players: RoomPlayer[]): LocaleCounts {
+    const counts: LocaleCounts = {};
+    for (const locale of players.filter(p => !p.isBot).map(p => this.locales.get(p) ?? 'unknown').sort()) {
+      counts[locale] = (counts[locale] ?? 0) + 1;
+    }
+    return counts;
   }
 
   private createMeta(origin: RoomOrigin): RoomMeta {
@@ -914,13 +944,15 @@ export class RoomManager {
 
       const playerId = randomUUID();
       const sessionToken = randomBytes(32).toString('hex');
-      room.players.push({
+      const player: RoomPlayer = {
         id: playerId,
         name: spectator.name,
         socketId: spectator.socketId,
         connected: true,
         sessionToken,
-      });
+      };
+      room.players.push(player);
+      this.rememberLocale(player, this.locales.get(spectator));
 
       promoted.push({ spectator, playerId, sessionToken });
     }
@@ -945,7 +977,7 @@ export class RoomManager {
 
   // ─── Spectators ───
 
-  addSpectator(roomCode: string, name: string, socketId: string): { spectatorId: string } | { error: string } {
+  addSpectator(roomCode: string, name: string, socketId: string, locale?: unknown): { spectatorId: string } | { error: string } {
     if (this.hasSocketMembership(socketId)) return { error: 'Socket is already a room member' };
     const code = roomCode.toUpperCase();
     const room = this.rooms.get(code);
@@ -970,7 +1002,9 @@ export class RoomManager {
     }
 
     const spectatorId = randomUUID();
-    spectators.push({ id: spectatorId, name, socketId });
+    const spectator: Spectator = { id: spectatorId, name, socketId };
+    spectators.push(spectator);
+    this.rememberLocale(spectator, locale);
     return { spectatorId };
   }
 

@@ -610,6 +610,63 @@ describe('RoomManager — lobby resilience, AFK and finished rooms', () => {
       expect(metrics().find(e => e.event === 'room_closed' && e.room === oldId)).toMatchObject({ reason: 'ttl' });
     });
 
+    describe('languages', () => {
+      const games = () => metrics().filter(e => e.event === 'game_started' || e.event === 'game_finished');
+      const localesOf = (e: MetricEvent) => (e as { locales?: unknown }).locales;
+
+      it('counts human seats per language, not bots, on start and finish', () => {
+        const { room, playerId } = manager.createRoom('Alice', 's1', false, 'standard', 'pt-BR');
+        manager.joinRoom(room.code, 'Bob', 's2', 'en');
+        manager.joinRoom(room.code, 'Cara', 's3', 'pt-BR');
+        manager.addBot(room.code, 'Bot1', 'random');
+        manager.startGame(room.code);
+        finishGame(manager, room.code, playerId);
+        const log = manager.recordGameFinished(room.code)!;
+
+        expect(games().map(localesOf)).toEqual([{ en: 1, 'pt-BR': 2 }, { en: 1, 'pt-BR': 2 }]);
+        expect(log.locales).toEqual({ en: 1, 'pt-BR': 2 });
+        // Alphabetical, so the order does not give away that the host is the Portuguese speaker.
+        expect(rawMetricLines().filter(l => l.includes('"locales":{"en":1,"pt-BR":2}'))).toHaveLength(2);
+      });
+
+      it('counts a missing or unrecognised language as unknown and never echoes it', () => {
+        const { room } = manager.createRoom('Alice', 's1');
+        const junk: unknown[] = ['Klingon <Alice>', 'toString', { en: 1 }, 'PT-br'];
+        junk.forEach((locale, i) => manager.joinRoom(room.code, `P${i}`, `j${i}`, locale));
+        manager.startGame(room.code);
+
+        expect(games().map(localesOf)).toEqual([{ unknown: 5 }]);
+        expect(rawMetricLines().join()).not.toContain('Klingon');
+      });
+
+      it('keeps the start-of-game counts when a seat goes to a bot, and recounts for the rematch', () => {
+        const { room, playerId } = manager.createRoom('Alice', 's1', true, 'standard', 'es');
+        const bob = manager.joinRoom(room.code, 'Bob', 's2', 'hi');
+        if ('error' in bob) throw new Error(bob.error);
+        manager.startGame(room.code);
+        manager.addSpectator(room.code, 'Cara', 's3', 'vi');
+        manager.replaceWithBot(room.code, bob.playerId, 'afk');
+        finishGame(manager, room.code, playerId);
+        manager.recordGameFinished(room.code);
+        manager.resetToLobby(room.code); // Bob's seat is dropped, Cara is promoted
+        manager.startGame(room.code);
+
+        expect(games().map(localesOf)).toEqual([{ es: 1, hi: 1 }, { es: 1, hi: 1 }, { es: 1, vi: 1 }]);
+      });
+
+      it('survives a rejoin and never sits on the room, its players or its spectators', () => {
+        const { room, playerId, sessionToken } = manager.createRoom('Alice', 's1', true, 'standard', 'zh-Hans');
+        manager.joinRoom(room.code, 'Bob', 's2', 'zh-Hans');
+        manager.disconnectPlayer(room.code, playerId);
+        manager.rejoinRoom(room.code, playerId, 's1b', sessionToken);
+        manager.startGame(room.code);
+        manager.addSpectator(room.code, 'Cara', 's3', 'zh-Hans');
+
+        expect(games().map(localesOf)).toEqual([{ 'zh-Hans': 2 }]);
+        expect(JSON.stringify([room, manager.getSpectators(room.code), manager.getPublicRooms()])).not.toContain('zh-Hans');
+      });
+    });
+
     it('hands finished games to durable storage without letting failures escape', async () => {
       const saved: GameLog[] = [];
       const storage: GameLogStorage = {

@@ -1,5 +1,6 @@
 import { FeedbackResponse, FeedbackSubmission } from './feedbackTypes';
 import { ActionType, BotPersonality, ChallengeRevealEvent, Character, ChatMessage, ClientGameState, ClientRoomPlayer, ClientSpectator, Faction, PublicRoomInfo, ReactionEvent, RoomOrigin, RoomSettings } from './types';
+import type { Locale } from './i18n/locales';
 import type { ServerErrorCode, ServerErrorParams } from './i18n/serverErrors';
 
 /**
@@ -22,9 +23,12 @@ export interface AckError {
 
 // ─── Client → Server Events ───
 export interface ClientToServerEvents {
-  /** `origin` only tags funnel metrics (quick play / practice); it does not change room behavior. */
-  'room:create': (data: { playerName: string; isPublic?: boolean; origin?: RoomOrigin }, callback: (response: RoomResponse) => void) => void;
-  'room:join': (data: { roomCode: string; playerName: string }, callback: (response: RoomResponse) => void) => void;
+  /**
+   * `origin` only tags funnel metrics (quick play / practice); it does not change room behavior.
+   * `locale`, here and on join and spectate, only feeds the per-game language counts in the metrics.
+   */
+  'room:create': (data: { playerName: string; isPublic?: boolean; origin?: RoomOrigin; locale?: Locale }, callback: (response: RoomResponse) => void) => void;
+  'room:join': (data: { roomCode: string; playerName: string; locale?: Locale }, callback: (response: RoomResponse) => void) => void;
   'room:leave': () => void;
   'room:remove_player': (data: { playerId: string }, callback: (response: { success: boolean } & AckError) => void) => void;
   'room:remove_spectator': (data: { spectatorId: string }, callback: (response: { success: boolean } & AckError) => void) => void;
@@ -70,7 +74,7 @@ export interface ClientToServerEvents {
   'room:update_settings': (data: { settings: RoomSettings }, callback: (response: { success: boolean } & AckError) => void) => void;
 
   // Spectator
-  'room:spectate': (data: { roomCode: string; playerName: string }, callback: (response: SpectateResponse) => void) => void;
+  'room:spectate': (data: { roomCode: string; playerName: string; locale?: Locale }, callback: (response: SpectateResponse) => void) => void;
   'room:stop_spectating': () => void;
 
   // Room browser

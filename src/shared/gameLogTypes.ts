@@ -1,3 +1,4 @@
+import type { LocaleCounts } from './metricTypes';
 import { ActionType, BotPersonality, Character, GameMode, LogEntry, TurnPhase } from './types';
 
 // ─── Game Log Types ───
@@ -20,6 +21,8 @@ export interface GameLog {
   useInquisitor?: boolean;
   humansAtStart?: number;
   botsAtStart?: number;
+  /** Human seats per language at game start; never which seat. */
+  locales?: LocaleCounts;
   /** Per-decision snapshots — only populated by simulation */
   decisions?: DecisionRecord[];
 }

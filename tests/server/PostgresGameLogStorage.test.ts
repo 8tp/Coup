@@ -24,6 +24,7 @@ function sampleLog(overrides: Partial<GameLog> = {}): GameLog {
     gameMode: GameMode.Reformation,
     humansAtStart: 1,
     botsAtStart: 3,
+    locales: { 'pt-BR': 1 },
     ...overrides,
   };
 }
@@ -245,6 +246,9 @@ describe('PostgresGameLogStorage', () => {
       ['seat-2', 'Player 2', false],
       ['seat-3', 'Player 3', true],
     ]);
+    // Languages are stored as counts beside the seats, never on one.
+    expect(payload.locales).toEqual({ 'pt-BR': 1 });
+    expect(JSON.stringify([payload.players, payload.actionLog])).not.toContain('pt-BR');
     expect(payload.winnerId).toBe('seat-1');
     expect(payload.winnerName).toBe('Player 1');
     expect(payload.actionLog[0]).toMatchObject({

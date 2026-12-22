@@ -369,4 +369,26 @@ describe('SocketHandler — funnel and resilience flows', () => {
     expect(bot).not.toHaveProperty('emotiveness');
     expect(bot).not.toHaveProperty('meanness');
   });
+
+  it('counts the languages clients report without sending them to anyone', async () => {
+    const host = await connectClient();
+    const guest = await connectClient();
+    const received: string[] = [];
+    for (const socket of [host, guest]) socket.onAny((...args: unknown[]) => { received.push(JSON.stringify(args)); });
+
+    const created = await emitAck<RoomResponse>(host, 'room:create', { playerName: 'Host', isPublic: true, locale: 'zh-Hans' });
+    const joined = await emitAck<RoomResponse>(guest, 'room:join', { roomCode: created.roomCode, playerName: 'Guest', locale: 'not-a-locale' });
+    await startGame(host, [guest]);
+    const watcher = await connectClient();
+    watcher.onAny((...args: unknown[]) => { received.push(JSON.stringify(args)); });
+    const watching = await emitAck(watcher, 'room:spectate', { roomCode: created.roomCode, playerName: 'Watcher', locale: 'zh-Hans' });
+    watcher.emit('browser:subscribe');
+    await waitFor(watcher, 'browser:list', () => true, 'room list');
+
+    const lines = (console.log as unknown as ReturnType<typeof vi.fn>).mock.calls.map(args => String(args[0]));
+    expect(lines.find(l => l.includes('"event":"game_started"'))).toContain('"locales":{"unknown":1,"zh-Hans":1}');
+    expect(lines.filter(l => l.includes('zh-Hans'))).toHaveLength(1);
+    expect(received.length).toBeGreaterThan(0);
+    expect(JSON.stringify([received, created, joined, watching])).not.toMatch(/zh-Hans|not-a-locale|locale/i);
+  });
 });

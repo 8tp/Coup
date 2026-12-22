@@ -153,7 +153,7 @@ export class SocketHandler {
         const origin: RoomOrigin = typeof data.origin === 'string' && VALID_ROOM_ORIGINS.has(data.origin)
           ? data.origin as RoomOrigin
           : 'standard';
-        const result = this.roomManager.createRoom(nameResult.sanitized, socket.id, data.isPublic, origin);
+        const result = this.roomManager.createRoom(nameResult.sanitized, socket.id, data.isPublic, origin, data.locale);
         socket.leave('browser');
         socket.join(result.room.code);
         callback({
@@ -199,7 +199,7 @@ export class SocketHandler {
           return;
         }
 
-        const result = this.roomManager.joinRoom(code, nameResult.sanitized, socket.id);
+        const result = this.roomManager.joinRoom(code, nameResult.sanitized, socket.id, data.locale);
         if ('error' in result) {
           callback(failedAck(result.error));
           return;
@@ -397,7 +397,7 @@ export class SocketHandler {
           return;
         }
 
-        const result = this.roomManager.addSpectator(code, nameResult.sanitized, socket.id);
+        const result = this.roomManager.addSpectator(code, nameResult.sanitized, socket.id, data.locale);
         if ('error' in result) {
           callback(failedAck(result.error));
           return;
