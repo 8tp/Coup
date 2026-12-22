@@ -937,6 +937,10 @@ export function GameTable({ gameState, chatMessages, onSendChat, onSendReaction,
   // Leaving the table: the product name, never translated, until the next page sets its own.
   useEffect(() => () => { document.title = 'Coup Online'; }, []);
 
+  /* Anyone with a seat may react, knocked out or not: it is the one thing left
+     to say to the table once you are out. Spectators never had a seat. */
+  const canReact = !isSpectator && !!me;
+
   /* Which seats the current selection can and cannot take. `action` is null
      whenever nothing is being aimed, which is most of the time. */
   const aiming: TargetingPublication | null = targeting && targeting.action !== null ? targeting : null;
@@ -1080,7 +1084,7 @@ export function GameTable({ gameState, chatMessages, onSendChat, onSendReaction,
             {isMuted ? <SpeakerMutedGlyph size={16} /> : <SpeakerGlyph size={16} />}
           </button>
           <span className="court-react-header">
-            <ReactionPicker onReact={onSendReaction} disabled={isSpectator || (me ? !me.isAlive : true)} />
+            <ReactionPicker onReact={onSendReaction} disabled={!canReact} />
           </span>
           <button
             onClick={() => { haptic(); setShowSettings(true); }}
@@ -1162,7 +1166,7 @@ export function GameTable({ gameState, chatMessages, onSendChat, onSendReaction,
               myId={gameState.myId}
               onSend={onSendChat}
               onReact={onSendReaction}
-              reactDisabled={me ? !me.isAlive : true}
+              reactDisabled={!canReact}
             />
           )}
         </div>

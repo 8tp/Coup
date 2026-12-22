@@ -5750,6 +5750,13 @@
     box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.55);
   }
 
+  /* Your own reaction pops up above your hand, which on a phone is where the
+     watching panel's buttons are. Once you are out it sits on your lost
+     cards instead, so it never covers New game or Leave table. */
+  .court-hand:has(> .court-hand-plate.is-out) > .reaction-bubble {
+    top: 0.75rem;
+  }
+
   .court-dock-actions .prompt-action > .grid {
     gap: 0.35rem;
   }
