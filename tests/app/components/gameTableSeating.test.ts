@@ -46,6 +46,21 @@ describe('seatAngles — compact (phone)', () => {
   });
 });
 
+describe('seatAngles below the latest-event strip', () => {
+  it('moves only the near pair of a full table, up the rim and evenly', () => {
+    for (const n of [1, 2, 3, 4]) expect(seatAngles(n, true, true)).toEqual(seatAngles(n, true));
+    const plain = seatAngles(5, true);
+    const below = seatAngles(5, true, true);
+    expect(below.slice(1, 4)).toEqual(plain.slice(1, 4));
+    expect(seatPoint(below[0]).y).toBeLessThan(seatPoint(plain[0]).y);
+    expect(below[0] - 180).toBe(360 - below[4]);
+  });
+
+  it('leaves the desktop table alone', () => {
+    expect(seatAngles(5, false, true)).toEqual(seatAngles(5));
+  });
+});
+
 describe('seatPoint', () => {
   it('maps the far side to the top centre of the table box', () => {
     const p = seatPoint(270);

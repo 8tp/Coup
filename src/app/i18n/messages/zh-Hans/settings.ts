@@ -23,6 +23,10 @@ const settings: NamespaceTranslation<'settings'> = {
   help: '帮助与反馈',
   feedbackOpen: '报告问题或提建议',
   githubIssue: '在 GitHub 上提交 issue',
+
+  // ── Table hints ──
+  tableHints: '牌桌提示',
+  tableHintsHelp: '标出真实的声称和诈唬，说明你为什么失去一张牌，并在手机上显示最新动态。',
 };
 
 export default settings;

@@ -277,6 +277,14 @@ const game = {
   'phrase.have_it': 'I have it',
   'phrase.liar': 'Liar!',
   'phrase.well_played': 'Well played',
+
+  // ── Table hints ──
+  // Tiny stamp on your own action and block buttons. The card this claim needs is face down in your hand. Two words at most.
+  'claimMark.held': 'In hand',
+  // The same stamp on Embezzle, which claims you hold no Duke, when that is true. {character} is Duke.
+  'claimMark.holdsNone': 'No {character}',
+  // The same stamp when the claim is false. A neutral word: bluffing is a normal move.
+  'claimMark.bluff': 'Bluff',
 } satisfies Record<
   | `seat.faction.${Faction}`
   | `refusal.${RefusalKey}`

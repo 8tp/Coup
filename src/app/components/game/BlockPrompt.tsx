@@ -9,9 +9,13 @@ import { Timer } from '../ui/Timer';
 import { getSocket } from '../../hooks/useSocket';
 import { haptic } from '../../utils/haptic';
 import { characterList } from '../../utils/blockOptions';
+import { blockClaim } from '../../utils/claimHints';
+import { useSettingsStore } from '../../stores/settingsStore';
 import { usePendingAnswer } from '../../hooks/usePendingAnswer';
 import { actionName, characterName, useT } from '../../i18n';
 import { nameList, playerName } from './tableText';
+import { ClaimMark } from './ClaimMark';
+import { DoubleLossWarning } from './LossReason';
 
 
 /** Bold, for a player's name inside a prompt sentence. */
@@ -27,6 +31,7 @@ export function BlockPrompt({ gameState }: BlockPromptProps) {
   const t = useT();
   const socket = getSocket();
   const { pending, answer } = usePendingAnswer(gameState);
+  const tableHints = useSettingsStore(s => s.tableHintsEnabled);
   const { turnPhase, pendingAction, myId } = gameState;
 
   if (turnPhase !== TurnPhase.AwaitingBlock || !pendingAction) return null;
@@ -145,6 +150,7 @@ export function BlockPrompt({ gameState }: BlockPromptProps) {
       <p className="prompt-hint text-center text-gray-400 text-xs mb-2">
         {subtext}
       </p>
+      <DoubleLossWarning gameState={gameState} />
       <Timer expiresAt={gameState.timerExpiry} />
       <div className="block-choices flex flex-col gap-2 mt-3">
         {def.blockedBy
@@ -165,6 +171,7 @@ export function BlockPrompt({ gameState }: BlockPromptProps) {
             >
               <Icon size={20} />
               {t('prompts.blockWith', { character: characterName(t, char) })}
+              {tableHints && <ClaimMark claim={blockClaim(char, me.influences)} />}
             </button>
           );
         })}

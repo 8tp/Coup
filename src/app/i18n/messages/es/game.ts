@@ -182,6 +182,11 @@ const game: NamespaceTranslation<'game'> = {
   'phrase.have_it': 'La tengo',
   'phrase.liar': '¡Mentira!',
   'phrase.well_played': 'Bien jugado',
+
+  // ── Table hints ──
+  'claimMark.held': 'En mano',
+  'claimMark.holdsNone': 'Sin {character}',
+  'claimMark.bluff': 'Farol',
 };
 
 export default game;

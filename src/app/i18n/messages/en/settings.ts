@@ -22,6 +22,11 @@ const settings = {
   help: 'Help and feedback',
   feedbackOpen: 'Report a bug or idea',
   githubIssue: 'Open a GitHub issue',
+
+  // ── Table hints ──
+  tableHints: 'Table hints',
+  // One line under the switch: what it turns on.
+  tableHintsHelp: 'Marks honest claims and bluffs, explains why you lost a card, and shows the latest event on phones.',
 } satisfies Record<string, string>;
 
 export default settings;

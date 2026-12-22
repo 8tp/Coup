@@ -31,8 +31,15 @@ const COMPACT_ARCS: Record<number, number[]> = {
   6: [190, 222, 254, 286, 318, 350],
 };
 
-export function seatAngles(count: number, compact = false): number[] {
+/**
+ * The latest-event strip pushes a full phone table down a little. The two near
+ * seats move up the rim by as much, so the action sheet covers no more of them.
+ */
+const COMPACT_FULL_BELOW_STRIP = [198, 232, 270, 308, 342];
+
+export function seatAngles(count: number, compact = false, belowStrip = false): number[] {
   if (count <= 0) return [];
+  if (compact && belowStrip && count === 5) return COMPACT_FULL_BELOW_STRIP;
   const preset = (compact ? COMPACT_ARCS : ARCS)[count];
   if (preset) return preset;
   const start = 160;

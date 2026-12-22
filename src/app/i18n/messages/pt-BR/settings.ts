@@ -23,6 +23,10 @@ const settings: NamespaceTranslation<'settings'> = {
   help: 'Ajuda e sugestões',
   feedbackOpen: 'Relatar um bug ou ideia',
   githubIssue: 'Abrir uma issue no GitHub',
+
+  // ── Table hints ──
+  tableHints: 'Dicas na mesa',
+  tableHintsHelp: 'Marca alegações verdadeiras e blefes, explica por que você perdeu uma carta e, no celular, mostra o último acontecimento.',
 };
 
 export default settings;

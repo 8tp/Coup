@@ -21,6 +21,9 @@ import { fireHaptic, haptic, hapticHeavy } from '../../utils/haptic';
 import { getSoundEngine, type SoundId } from '../../audio/SoundEngine';
 import fx from '../../fx';
 import { useGameStore } from '../../stores/gameStore';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { actionClaim } from '../../utils/claimHints';
+import { ClaimMark } from './ClaimMark';
 
 /**
  * THE `denied` CUE.
@@ -260,6 +263,7 @@ export function ActionBar({ gameState }: ActionBarProps) {
   const nonceRef = useRef(0);
   const socket = getSocket();
   const setTargeting = useGameStore(s => s.setTargeting);
+  const tableHints = useSettingsStore(s => s.tableHintsEnabled);
 
   // Reset pending state when phase changes (server accepted the action)
   useEffect(() => {
@@ -630,6 +634,10 @@ export function ActionBar({ gameState }: ActionBarProps) {
           })();
 
           const Icon = a.icon;
+          // No mark on an action you cannot take: there is no claim to weigh yet.
+          const claim = tableHints && (gate.ok || actionPending) ? actionClaim(a.type, me.influences, useInquisitor) : null;
+          // The empty reserve has a short form for the button; a tap still gives the whole sentence.
+          const line = gate.ok || gate.reason.key === 'reserveEmpty' ? a.desc : refusalText(t, gate.reason);
 
           return (
             <RefusalHost
@@ -651,11 +659,18 @@ export function ActionBar({ gameState }: ActionBarProps) {
               >
                 <div className="flex items-start gap-2">
                   <span className="mt-0.5 shrink-0"><Icon size={18} /></span>
-                  <div className="min-w-0">
+                  <div className={claim ? 'min-w-0 flex-1' : 'min-w-0'}>
                     {/* ART-DIRECTION.md §4: action names are a Display role. */}
-                    <div className="type-display text-step-0 leading-tight">{actionName(t, a.type)}</div>
+                    {claim ? (
+                      <div className="claim-row">
+                        <span className="type-display text-step-0 leading-tight">{actionName(t, a.type)}</span>
+                        <ClaimMark claim={claim} />
+                      </div>
+                    ) : (
+                      <div className="type-display text-step-0 leading-tight">{actionName(t, a.type)}</div>
+                    )}
                     <div className="text-[11.5px] text-coup-ink-mute leading-snug mt-0.5">
-                      {gate.ok ? a.desc : refusalText(t, gate.reason)}
+                      {line}
                     </div>
                   </div>
                 </div>
