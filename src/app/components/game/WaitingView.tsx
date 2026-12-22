@@ -3,6 +3,9 @@
 import { ClientGameState, TurnPhase } from '@/shared/types';
 import { haptic } from '../../utils/haptic';
 import { useT } from '../../i18n';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { explainLastLoss } from '../../utils/lossReason';
+import { LossReason } from './LossReason';
 
 interface WaitingViewProps {
   gameState: ClientGameState;
@@ -30,6 +33,7 @@ interface WaitingViewProps {
  */
 export function WaitingView({ gameState, onLeave, onNewGame, busy }: WaitingViewProps) {
   const t = useT();
+  const tableHints = useSettingsStore(s => s.tableHintsEnabled);
   const { turnPhase, myId, players } = gameState;
 
   // The game-over overlay takes over from here.
@@ -44,6 +48,8 @@ export function WaitingView({ gameState, onLeave, onNewGame, busy }: WaitingView
   return (
     <div className="prompt-info watch-panel" role="region" aria-label={t('game.watch.label')}>
       <p className="watch-title type-display">{t('game.watch.title')}</p>
+      {/* A last card goes with no prompt, so this panel is where its reason can be read. */}
+      {tableHints && <LossReason explanation={explainLastLoss(gameState.actionLog, myId)} />}
       <p className="watch-copy">
         {t('game.watch.body')}
       </p>

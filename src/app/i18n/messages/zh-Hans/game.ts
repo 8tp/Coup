@@ -191,6 +191,11 @@ const game: NamespaceTranslation<'game'> = {
   'phrase.have_it': '我真有',
   'phrase.liar': '骗子！',
   'phrase.well_played': '打得好',
+
+  // ── Table hints ──
+  'claimMark.held': '在手',
+  'claimMark.holdsNone': '没有{character}',
+  'claimMark.bluff': '诈唬',
 };
 
 export default game;

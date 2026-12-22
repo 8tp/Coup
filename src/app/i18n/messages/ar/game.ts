@@ -191,6 +191,11 @@ const game: NamespaceTranslation<'game'> = {
   'phrase.have_it': 'الورقة معي',
   'phrase.liar': 'كذب!',
   'phrase.well_played': 'أحسنت',
+
+  // ── Table hints ──
+  'claimMark.held': 'في يدك',
+  'claimMark.holdsNone': 'بلا {character}',
+  'claimMark.bluff': 'خدعة',
 };
 
 export default game;

@@ -94,6 +94,21 @@ const prompts: NamespaceTranslation<'prompts'> = {
   'reveal.caught': 'Blefe descoberto',
   'reveal.mustLose': '{name} precisa perder uma carta',
   'reveal.swap': '{count, plural, one {A carta volta para o baralho e outra é comprada no lugar.} other {As cartas mostradas voltam para o baralho e outras são compradas no lugar.}}',
+
+  // ── Table hints ──
+  'risk.both': 'Você tem 2 cartas. Uma contestação errada ou um blefe de {character} descoberto custa as duas: uma pelo erro, outra pelo assassinato.',
+  'risk.challenge': 'Você tem 2 cartas. Uma contestação errada custa as duas: uma pela contestação, outra pelo assassinato.',
+  'risk.block': 'Você tem 2 cartas. Um blefe de {character} descoberto custa as duas: uma pelo blefe, outra pelo assassinato.',
+  'why.coup': '{by} deu um Golpe em você. Um Golpe não pode ser bloqueado nem contestado.',
+  'why.assassination': '{by} assassinou você, e o assassinato não foi bloqueado.',
+  'why.wrongChallenge': 'Você contestou {other} por alegar {character}, e era verdade. Uma contestação errada custa uma carta.',
+  'why.wrongBlockChallenge': 'Você contestou {other} por bloquear com {character}, e era verdade. Uma contestação errada custa uma carta.',
+  'why.claimBluff': 'Você alegou ter {character} sem ter a carta, e {by} contestou. Um blefe descoberto custa uma carta.',
+  'why.blockBluff': 'Você bloqueou com {character} sem ter a carta, e {by} contestou. Um blefe descoberto custa uma carta.',
+  'why.embezzleWrongChallenge': 'Você contestou {other} por alegar não ter {character}, e era verdade. Uma contestação errada custa uma carta.',
+  'why.embezzleCaught': 'Você alegou não ter {character}, mas tinha, e {by} contestou. Um blefe descoberto custa uma carta.',
+  'why.bothWrongChallenge': '2 cartas em um só turno. Uma porque você contestou {other} por alegar {character}, e era verdade. Outra pelo assassinato, que uma contestação errada não impede.',
+  'why.bothCaughtBlock': '2 cartas em um só turno. Uma porque {by} descobriu seu blefe de {character}. Outra pelo assassinato feito por {assassin}, que um blefe descoberto não impede.',
 };
 
 export default prompts;

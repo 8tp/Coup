@@ -180,6 +180,11 @@ const game: NamespaceTranslation<'game'> = {
   'phrase.have_it': 'मेरे पास है',
   'phrase.liar': 'सरासर झूठ!',
   'phrase.well_played': 'शानदार चाल',
+
+  // ── Table hints ──
+  'claimMark.held': 'हाथ में',
+  'claimMark.holdsNone': '{character} नहीं',
+  'claimMark.bluff': 'ब्लफ़',
 };
 
 export default game;

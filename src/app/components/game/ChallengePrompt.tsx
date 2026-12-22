@@ -1,16 +1,20 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ActionType, Character, ClientGameState, PendingAction, TurnPhase } from '@/shared/types';
+import { ActionType, Character, ClientGameState, ClientInfluence, PendingAction, TurnPhase } from '@/shared/types';
 import { CHARACTER_SVG_ICONS } from '../icons';
 import { Timer } from '../ui/Timer';
 import { getSocket } from '../../hooks/useSocket';
 import { haptic, hapticHeavy } from '../../utils/haptic';
 import { blockHint, canBlockDuringChallenge, visibleBlockCharacters } from '../../utils/blockOptions';
+import { blockClaim } from '../../utils/claimHints';
+import { useSettingsStore } from '../../stores/settingsStore';
 import { usePendingAnswer } from '../../hooks/usePendingAnswer';
 import { actionName, characterName, useT, type Translator } from '../../i18n';
 import { remainingChallengeNames } from './PhaseStatus';
 import { nameList, playerName } from './tableText';
+import { ClaimMark } from './ClaimMark';
+import { DoubleLossWarning } from './LossReason';
 
 interface ChallengePromptProps {
   gameState: ClientGameState;
@@ -31,13 +35,16 @@ function aimedAtYou(t: Translator, action: PendingAction, actor: ReactNode): Rea
   return t.rich(action.type === ActionType.Steal ? 'prompts.claimStealFromYou' : 'prompts.claimAtYou', params);
 }
 
-function BlockButtons({ characters, pending, answer }: {
+function BlockButtons({ characters, influences, pending, answer }: {
   characters: Character[];
+  /** Your own cards, for the honest or bluff mark. */
+  influences: ClientInfluence[];
   pending: string | null;
   answer: (choice: string, send: () => void) => void;
 }) {
   const t = useT();
   const socket = getSocket();
+  const tableHints = useSettingsStore(s => s.tableHintsEnabled);
   return (
     /* Stacked in the phone dock, where half a row cannot hold "Block with
        Ambassador"; side by side on the desktop felt (prompts leave the dock
@@ -55,6 +62,7 @@ function BlockButtons({ characters, pending, answer }: {
           >
             <Icon size={20} />
             {t('prompts.blockWith', { character: characterName(t, char) })}
+            {tableHints && <ClaimMark claim={blockClaim(char, influences)} />}
           </button>
         );
       })}
@@ -149,8 +157,9 @@ export function ChallengePrompt({ gameState }: ChallengePromptProps) {
             {t('prompts.passedCanBlock')}
           </p>
           <p className="prompt-hint text-center text-gray-400 text-xs mb-2">{blockHint(t, pendingAction.type, blockers)}</p>
+          <DoubleLossWarning gameState={gameState} />
           <Timer expiresAt={gameState.timerExpiry} />
-          <BlockButtons characters={blockers} pending={pending} answer={answer} />
+          <BlockButtons characters={blockers} influences={me.influences} pending={pending} answer={answer} />
         </div>
       );
     }
@@ -196,8 +205,9 @@ export function ChallengePrompt({ gameState }: ChallengePromptProps) {
           {aimedAtYou(t, pendingAction, actorName)}
         </p>
         <p className="prompt-hint text-center text-gray-400 text-xs mb-2">{blockHint(t, pendingAction.type, blockers)}</p>
+        <DoubleLossWarning gameState={gameState} />
         <Timer expiresAt={gameState.timerExpiry} />
-        <BlockButtons characters={blockers} pending={pending} answer={answer} />
+        <BlockButtons characters={blockers} influences={me.influences} pending={pending} answer={answer} />
         <p className="prompt-hint text-center text-gray-400 text-xs mt-3">
           {t('prompts.bluffHint')}
         </p>

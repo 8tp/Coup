@@ -95,6 +95,21 @@ const prompts: NamespaceTranslation<'prompts'> = {
   'reveal.caught': 'Lộ bịp',
   'reveal.mustLose': '{name} phải mất một lá',
   'reveal.swap': '{count, plural, =1 {Lá vừa lật được trộn lại vào chồng bài, rồi rút một lá thay thế.} other {Các lá vừa lật được trộn lại vào chồng bài, rồi rút các lá thay thế.}}',
+
+  // ── Table hints ──
+  'risk.both': 'Bạn có 2 lá. Thách thức sai hoặc bị lộ khi bịp {character} sẽ mất cả hai: một lá vì sai lầm, một lá vì ám sát.',
+  'risk.challenge': 'Bạn có 2 lá. Thách thức sai sẽ mất cả hai: một lá vì thách thức, một lá vì ám sát.',
+  'risk.block': 'Bạn có 2 lá. Bị lộ khi bịp {character} sẽ mất cả hai: một lá vì bịp, một lá vì ám sát.',
+  'why.coup': '{by} phát động Đảo chính nhắm vào bạn. Không thể chặn hay thách thức Đảo chính.',
+  'why.assassination': '{by} đã ám sát bạn và lượt ám sát không bị chặn.',
+  'why.wrongChallenge': 'Bạn thách thức lời tuyên bố có {character} của {other}, và họ có thật. Thách thức sai mất một lá.',
+  'why.wrongBlockChallenge': 'Bạn thách thức lượt chặn bằng {character} của {other}, và họ có thật. Thách thức sai mất một lá.',
+  'why.claimBluff': 'Bạn tuyên bố có {character} dù không có, và {by} đã thách thức. Bị lộ bịp mất một lá.',
+  'why.blockBluff': 'Bạn chặn bằng {character} dù không có, và {by} đã thách thức. Bị lộ bịp mất một lá.',
+  'why.embezzleWrongChallenge': 'Bạn thách thức lời tuyên bố không có {character} của {other}, và họ không có thật. Thách thức sai mất một lá.',
+  'why.embezzleCaught': 'Bạn tuyên bố không có {character} dù đang có, và {by} đã thách thức. Bị lộ bịp mất một lá.',
+  'why.bothWrongChallenge': 'Mất 2 lá trong một lượt. Một lá vì bạn thách thức lời tuyên bố có {character} của {other}, và họ có thật. Một lá vì lượt ám sát, do thách thức sai không chặn được nó.',
+  'why.bothCaughtBlock': 'Mất 2 lá trong một lượt. Một lá vì {by} lật tẩy cú bịp {character} của bạn. Một lá vì lượt ám sát của {assassin}, do cú bịp bị lộ không chặn được nó.',
 };
 
 export default prompts;

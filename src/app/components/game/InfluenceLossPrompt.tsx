@@ -4,6 +4,9 @@ import type { ReactNode } from 'react';
 import { Character, ClientGameState, InfluenceLossRequest, TurnPhase } from '@/shared/types';
 import { characterName, useT } from '../../i18n';
 import { playerName } from './tableText';
+import { LossReason as LossReasonText } from './LossReason';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { explainPendingLoss } from '../../utils/lossReason';
 import { CardFace } from './CardFace';
 import { Timer } from '../ui/Timer';
 import { getSocket } from '../../hooks/useSocket';
@@ -31,6 +34,7 @@ export function InfluenceLossPrompt({ gameState }: InfluenceLossPromptProps) {
   const { pending, answer } = usePendingAnswer(gameState);
   // A short desktop has no height to spare between the far seats and your hand.
   const shortDesktop = useMediaQuery(SHORT_DESKTOP_QUERY);
+  const tableHints = useSettingsStore(s => s.tableHintsEnabled);
   const { turnPhase, influenceLossRequest, myId } = gameState;
 
   if (turnPhase !== TurnPhase.AwaitingInfluenceLoss || !influenceLossRequest) return null;
@@ -74,6 +78,7 @@ export function InfluenceLossPrompt({ gameState }: InfluenceLossPromptProps) {
       <p className="text-center text-red-300 font-bold text-lg mb-1">
         {reasonText}
       </p>
+      {tableHints && <LossReasonText explanation={explainPendingLoss(gameState)} className="loss-why-prompt" />}
       <p className="text-center text-gray-400 text-xs mb-3">
         {t('prompts.tapToLose')}
       </p>

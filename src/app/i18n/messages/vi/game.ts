@@ -197,6 +197,11 @@ const game: NamespaceTranslation<'game'> = {
   'phrase.have_it': 'Mình có lá đó',
   'phrase.liar': 'Bịp rồi!',
   'phrase.well_played': 'Chơi hay',
+
+  // ── Table hints ──
+  'claimMark.held': 'Có lá này',
+  'claimMark.holdsNone': 'Không có {character}',
+  'claimMark.bluff': 'Bịp',
 };
 
 export default game;
