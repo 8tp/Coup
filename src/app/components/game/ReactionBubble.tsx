@@ -31,7 +31,7 @@ export function ReactionBubble({ playerId }: ReactionBubbleProps) {
   return (
     <div
       key={active.timestamp}
-      className="absolute -top-10 left-1/2 z-20 pointer-events-none animate-reaction-pop"
+      className="reaction-bubble absolute -top-10 left-1/2 z-20 pointer-events-none animate-reaction-pop"
     >
       <div className="relative">
         <div className="bg-coup-surface/95 border border-coup-accent/40 rounded-full px-3 py-1 flex items-center gap-1.5 shadow-lg whitespace-nowrap">

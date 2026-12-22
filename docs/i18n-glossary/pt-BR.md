@@ -71,6 +71,7 @@ source; **low** = my choice, a native reviewer should confirm.
 | host | host | medium | Left in English: Brazilian online players say "host", it is short for the tag, and it has no gender (anfitrião/anfitriã). |
 | bot | bot | high | Personality adjectives agree with "o bot" (Agressivo, Cauteloso...). |
 | spectator | espectador / assistindo | medium | |
+| prediction (who will win) | palpite; "acertar" for a right one | medium | The everyday word for guessing a result. No gender. |
 | practice | treino | medium | |
 | coach | treinador (tag "Dica") | medium | |
 

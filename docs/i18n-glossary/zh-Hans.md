@@ -67,6 +67,7 @@ but variants exist; **low** = my choice, no established name found.
 | host | 房主 | |
 | bot | 人机 | the gaming word for computer players (人机对战 = play vs bots); "电脑玩家" once in the FAQ for searchers |
 | spectator | 观众; spectating 观战 | |
+| prediction (who will win) | 预测; a right one 猜中 | |
 | deck | 牌堆 | |
 | practice | 练习 | |
 | coach | 教练 | |

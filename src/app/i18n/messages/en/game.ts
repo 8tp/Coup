@@ -203,6 +203,16 @@ const game = {
   'watch.newGame': 'New game',
   'watch.leave': 'Leave table',
 
+  // ── Knocked out: one pick for who wins. `shared` is `yes` when another person is at the table, so there are other picks to hide and show. ──
+  'predict.prompt': "You're eliminated. Pick who will win. You get one pick.{shared, select, yes { It stays hidden until the game ends.} other {}}",
+  // Screen-reader label for the row of names.
+  'predict.group': 'Pick the winner',
+  // Screen-reader label for one name in it; the button itself shows only the name.
+  'predict.choose': 'Pick {name} to win',
+  'predict.made': "You picked {name} to win.{shared, select, yes { Everyone's picks are shown when the game ends.} other {}}",
+  // The player you picked has been knocked out too.
+  'predict.out': 'Your pick, {name}, is out. Watch the rest of the game, or leave whenever you like.',
+
   // ── Cards ──
   // Screen-reader text for a face-down card.
   'card.hidden': 'Hidden influence',

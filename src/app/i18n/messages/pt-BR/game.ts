@@ -144,6 +144,12 @@ const game: NamespaceTranslation<'game'> = {
   'watch.newGame': 'Nova partida',
   'watch.leave': 'Sair da mesa',
 
+  'predict.prompt': 'Você está fora. Escolha quem vai vencer. Você tem um palpite.{shared, select, yes { Ele fica escondido até a partida acabar.} other {}}',
+  'predict.group': 'Escolha quem vai vencer',
+  'predict.choose': 'Escolher {name}',
+  'predict.made': 'Seu palpite é {name}.{shared, select, yes { Os palpites de todos aparecem quando a partida acabar.} other {}}',
+  'predict.out': 'Seu palpite, {name}, está fora. Assista ao resto da partida ou saia quando quiser.',
+
   // ── Cards ──
   'card.hidden': 'Influência escondida',
   'card.influence': 'Influência: {character}',

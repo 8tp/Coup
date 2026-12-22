@@ -99,6 +99,7 @@ Not every turn visits every phase. Income resolves immediately. Coup skips to In
 | `src/server/RoomManager.ts` | Room lifecycle: create, join, rejoin, leave, cleanup (24h TTL), chat storage, rematch reset, bot management |
 | `src/server/SocketHandler.ts` | Socket.io event routing: validates context, delegates to engine |
 | `src/server/StateSerializer.ts` | Per-player state filtering before sending to clients |
+| `src/server/WinnerPredictions.ts` | Knocked-out players' one pick for who wins (`game:predict_winner`): validation and per-room storage. Private until game over (`StateSerializer`), cleared on rematch |
 | `src/server/feedback.ts` | In-game feedback: validation and sanitizing, per-connection and global rate limits, PII-free context, `[feedback] {json}` log line |
 | `src/server/storage/PostgresFeedbackStorage.ts` | `coup_feedback` table (only when `DATABASE_URL` is set); `listRecent` backs `npm run feedback` |
 | `src/shared/feedbackTypes.ts` | Feedback kinds, client/room context, record and ack types |

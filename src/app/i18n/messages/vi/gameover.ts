@@ -54,6 +54,11 @@ const gameover: NamespaceTranslation<'gameover'> = {
   finishLastCard: '{player, select, you {Bạn} other {{player}}} mất lá cuối cùng ở lượt {turn}.',
   finishLasted: 'Ván kéo dài {turns, plural, other {# lượt}}.',
 
+  predictRight: 'Bạn đã đoán đúng người thắng.',
+  predictWrong: 'Bạn đoán {name} thắng, nhưng không đúng.',
+  predictNames: 'Đoán đúng người thắng: {names}.',
+  predictNobody: 'Không ai đoán đúng người thắng.',
+
   bluffsHonestOne: 'Lời tuyên bố duy nhất là thật.',
   bluffsHonestAll: 'Cả {claims, plural, other {# lời tuyên bố}} đều là thật.',
   bluffsOneCaught: '1 trong {claims, plural, other {# lời tuyên bố}} là bịp. Cú bịp đó đã bị lật tẩy.',

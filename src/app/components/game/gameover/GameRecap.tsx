@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import type { Award } from '../../../utils/gameStats';
 import { AWARD_GLYPHS, type GlyphComponent } from '../../../utils/logGlyphs';
 import { useT } from '../../../i18n/react';
-import { BluffGlyph, ChallengeGlyph, CoupGlyph, TruthGlyph } from '../../icons';
+import { BluffGlyph, ChallengeGlyph, CoupGlyph, CrownGlyph, TruthGlyph } from '../../icons';
+import { nameList } from '../tableText';
 import { awardLine, type Reader, type RecapMessage } from './summary';
 import { useRecapText } from './RecapText';
 
@@ -20,6 +21,8 @@ interface GameRecapProps {
   /** Every claim was honest: the line takes the truth glyph, not the bluff one. */
   allHonest: boolean;
   challenges: RecapMessage | null;
+  /** Ids of the players who picked the winner; null when there is nothing to list. */
+  predictedBy: string[] | null;
   awards: Award[];
   reader: Reader;
   headingId: string;
@@ -31,13 +34,23 @@ interface GameRecapProps {
  * plates. Every line is a sentence with its numbers in it, so there is no
  * label-over-value tile to repeat itself.
  */
-export function GameRecap({ finish, bluffs, allHonest, challenges, awards, reader, headingId, awardsHeadingId }: GameRecapProps) {
+export function GameRecap({ finish, bluffs, allHonest, challenges, predictedBy, awards, reader, headingId, awardsHeadingId }: GameRecapProps) {
   const t = useT();
   const text = useRecapText(reader);
   const lines: RecapLine[] = [];
   if (finish) lines.push({ key: 'finish', glyph: CoupGlyph, text: text(finish) });
   if (bluffs) lines.push({ key: 'bluffs', glyph: allHonest ? TruthGlyph : BluffGlyph, text: text(bluffs) });
   if (challenges) lines.push({ key: 'challenges', glyph: ChallengeGlyph, text: text(challenges) });
+  if (predictedBy) {
+    const names = nameList(t, predictedBy.map(id => (
+      id === reader.myId ? t('gameover.youName') : reader.names.get(id) ?? t('gameover.someone')
+    )));
+    lines.push({
+      key: 'predictions',
+      glyph: CrownGlyph,
+      text: predictedBy.length > 0 ? t.rich('gameover.predictNames', { names }) : t('gameover.predictNobody'),
+    });
+  }
 
   return (
     <>

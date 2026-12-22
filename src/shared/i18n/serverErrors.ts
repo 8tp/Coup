@@ -63,6 +63,11 @@ const RULES = [
   { code: 'too_many_spectators', match: 'Too many spectators' },
   { code: 'spectator_not_found', match: 'Spectator not found' },
 
+  // ── Winner predictions (WinnerPredictions) ──
+  { code: 'predict_closed', match: 'The game is over, so picks are closed' },
+  { code: 'predict_not_out', match: 'Only knocked-out players can pick a winner' },
+  { code: 'predict_already', match: 'You already picked a winner' },
+
   // ── Names and chat (ContentFilter) ──
   { code: 'invalid_name', match: 'Invalid player name' },
   { code: 'name_required', match: 'Name is required' },

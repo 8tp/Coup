@@ -136,6 +136,12 @@ const game: NamespaceTranslation<'game'> = {
   'watch.newGame': 'नया गेम',
   'watch.leave': 'टेबल छोड़ें',
 
+  'predict.prompt': 'आप बाहर हैं। चुनें कि कौन जीतेगा। आपके पास एक ही अनुमान है।{shared, select, yes { यह गेम ख़त्म होने तक छिपा रहेगा।} other {}}',
+  'predict.group': 'चुनें कि कौन जीतेगा',
+  'predict.choose': '{name} को चुनें',
+  'predict.made': 'आपका अनुमान: {name} की जीत।{shared, select, yes { सबके अनुमान गेम ख़त्म होने पर दिखेंगे।} other {}}',
+  'predict.out': 'आपका अनुमान {name} की जीत का था, और {name} बाहर हैं। बाक़ी गेम देखें, या जब चाहें निकल जाएँ।',
+
   'card.hidden': 'छिपा कार्ड',
   'card.influence': '{character} कार्ड',
   'card.influenceSelected': '{character} कार्ड, चुना हुआ',

@@ -144,6 +144,12 @@ const game: NamespaceTranslation<'game'> = {
   'watch.newGame': 'لعبة جديدة',
   'watch.leave': 'مغادرة الطاولة',
 
+  'predict.prompt': 'خرجت من اللعبة. يمكنك توقع الفائز. لديك توقع واحد.{shared, select, yes { يبقى مخفيًا حتى نهاية اللعبة.} other {}}',
+  'predict.group': 'توقع الفائز',
+  'predict.choose': 'توقع فوز {name}',
+  'predict.made': 'توقعت فوز {name}.{shared, select, yes { تظهر توقعات الجميع عند نهاية اللعبة.} other {}}',
+  'predict.out': 'توقعت فوز {name}، وقد خرج من اللعبة. يمكنك مشاهدة بقيتها، أو المغادرة متى شئت.',
+
   // ── Cards ──
   'card.hidden': 'نفوذ مخفي',
   'card.influence': 'نفوذ {character}',

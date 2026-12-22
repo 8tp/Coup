@@ -35,6 +35,9 @@ const errors: NamespaceTranslation<'errors'> = {
   spectate_unavailable: 'المشاهدة متاحة للألعاب العامة الجارية فقط.',
   too_many_spectators: 'عدد المتفرجين في هذه اللعبة كبير جدًا.',
   spectator_not_found: 'هذا المتفرج ليس في الغرفة.',
+  predict_closed: 'انتهت اللعبة، ولم يعد التوقع متاحًا.',
+  predict_not_out: 'التوقع متاح لمن خرج من اللعبة فقط.',
+  predict_already: 'سبق أن سجلت توقعك.',
 
   invalid_name: 'الاسم غير صالح.',
   name_required: 'الاسم مطلوب.',

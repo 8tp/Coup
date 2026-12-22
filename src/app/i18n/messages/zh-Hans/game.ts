@@ -144,6 +144,12 @@ const game: NamespaceTranslation<'game'> = {
   'watch.newGame': '新开一局',
   'watch.leave': '离开牌桌',
 
+  'predict.prompt': '你已出局。选一位你认为会赢的玩家。只能选一次。{shared, select, yes {游戏结束前不会公开。} other {}}',
+  'predict.group': '预测赢家',
+  'predict.choose': '预测 {name} 会赢',
+  'predict.made': '你预测 {name} 会赢。{shared, select, yes {游戏结束时会公开所有人的预测。} other {}}',
+  'predict.out': '你预测会赢的 {name} 已出局。可以看完这局，也可以随时离开。',
+
   // ── Cards ──
   'card.hidden': '暗牌',
   'card.influence': '影响力：{character}',
