@@ -4273,6 +4273,131 @@
     .phase-line[data-tone='mine'] { font-size: var(--step-1); }
   }
 
+  /* ── Table hints (Settings > Table hints) ─────────────────────────────
+     Four small aids, rendered only while the setting is on:
+
+       .claim-hint     on your own claim buttons: in hand, or a bluff
+       .risk-note      on an Assassinate aimed at you: a mistake costs both
+       .loss-why       why you lost a card, in the prompt and after it
+       .latest-event   the newest log line, below 1024px
+
+     Told apart by word and shape in the button's own ink. A bluff is a
+     normal move, so it never takes the danger colour. */
+  .claim-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.1rem 0.4rem;
+  }
+
+  .claim-hint {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.3em;
+    font-family: var(--font-body);
+    font-size: max(11px, 0.6875rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+  }
+
+  /* A tiny card: printed when you hold it, an empty outline when you don't. */
+  .claim-hint-card {
+    flex: none;
+    width: 0.55em;
+    height: 0.8em;
+    border-radius: 1px;
+    background-color: currentColor;
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+
+  .claim-hint[data-honest='false'] { opacity: 0.85; }
+  .claim-hint[data-honest='false'] > .claim-hint-card { background-color: transparent; }
+
+  .risk-note {
+    margin-bottom: 0.5rem;
+    padding: 0.4rem 0.6rem 0.4rem;
+    border-radius: 2px;
+    background-color: rgba(5, 9, 10, 0.55);
+    color: var(--ink);
+    font-size: var(--step--1);
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .loss-why {
+    display: grid;
+    gap: 0.25rem;
+    color: var(--ink);
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+
+  .loss-why-prompt {
+    margin-bottom: 0.4rem;
+    text-align: center;
+  }
+
+  /* An answer you owe always comes first. */
+  .court-dock-actions:has(.prompt-action, .prompt-urgent) > .loss-note { display: none; }
+
+  /* "Lost a card" floats up over this spot first (fx/floaters.ts, 900ms). */
+  .loss-note { animation: latest-in 200ms ease-out 900ms backwards; }
+
+  .latest-event {
+    flex: none;
+    display: flex;
+    align-items: center;
+    /* Two lines, always, so a long line never moves the table. */
+    height: 2.4rem;
+    margin-top: 0.25rem;
+    padding-inline: 0.6rem;
+    border-radius: 2px;
+    background-color: rgba(5, 9, 10, 0.55);
+    color: var(--ink);
+    font-size: var(--step--1);
+    line-height: 1.3;
+    text-align: start;
+  }
+
+  .latest-event-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    animation: latest-in 160ms ease-out;
+  }
+
+  .latest-event .log-stamp { margin-top: 0; }
+
+  .latest-event-text {
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  @keyframes latest-in {
+    from { opacity: 0; }
+  }
+
+  html.reduce-motion :is(.latest-event-line, .loss-note) { animation: none; }
+
+  @media (max-width: 1023px) {
+    /* The strip takes its height from the slack above the far seats, so the
+       side seats stay as clear of the action sheet as they are without it.
+       An odd number of opponents puts one at the very top, which needs more.
+       The sheet stops below the strip as it stops below the header. */
+    .court-root.has-latest .court-stage { --table-top: 2.125rem; }
+    .court-root.has-latest .court-stage:is([data-seats='1'], [data-seats='3'], [data-seats='5']) { --table-top: 3.55rem; }
+    .court-root.has-latest .court-dock { max-height: calc(100% - 3.4rem - 2.9rem); }
+  }
+
   /* ── The centre says it once ─────────────────────────────────────────
      A claim used to be stated three times over the felt: the phase line
      ("Marvin claims Captain: challenge or pass"), the plaque, and the

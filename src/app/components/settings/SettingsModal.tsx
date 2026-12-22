@@ -95,6 +95,9 @@ export function SettingsModal({ open, onClose, onOpenTutorial, onPracticeBot, pr
   const reducedMotionEnabled = useSettingsStore(s => s.reducedMotionEnabled);
   const setReducedMotionEnabled = useSettingsStore(s => s.setReducedMotionEnabled);
 
+  const tableHintsEnabled = useSettingsStore(s => s.tableHintsEnabled);
+  const setTableHintsEnabled = useSettingsStore(s => s.setTableHintsEnabled);
+
   const [isTouchDevice, setIsTouchDevice] = useState(false);
   const [view, setView] = useState<'settings' | 'feedback'>('settings');
 
@@ -201,6 +204,21 @@ export function SettingsModal({ open, onClose, onOpenTutorial, onPracticeBot, pr
         >
           <span className="font-semibold text-coup-ink">{t('settings.reducedMotion')}</span>
           <span className={`switch-track ${reducedMotionEnabled ? 'is-on' : ''}`} aria-hidden="true"><span /></span>
+        </button>
+
+        {/* Table hints */}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={tableHintsEnabled}
+          className="menu-switch"
+          onClick={() => { haptic(); setTableHintsEnabled(!tableHintsEnabled); }}
+        >
+          <span className="min-w-0">
+            <span className="block font-semibold text-coup-ink">{t('settings.tableHints')}</span>
+            <span className="block text-xs leading-snug text-coup-ink-mute">{t('settings.tableHintsHelp')}</span>
+          </span>
+          <span className={`switch-track ${tableHintsEnabled ? 'is-on' : ''}`} aria-hidden="true"><span /></span>
         </button>
 
         {/* Language */}

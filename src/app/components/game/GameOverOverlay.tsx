@@ -9,6 +9,8 @@ import { useT } from '../../i18n/react';
 import { CrownGlyph, SkullGlyph } from '../icons';
 import { useStatsStore } from '../../stores/statsStore';
 import { useSettingsStore } from '../../stores/settingsStore';
+import { explainLastLoss } from '../../utils/lossReason';
+import { LossReason } from './LossReason';
 import { FeedbackModal } from '../feedback/FeedbackForm';
 import { FinalHands } from './gameover/FinalHands';
 import { GameRecap } from './gameover/GameRecap';
@@ -39,6 +41,7 @@ export function GameOverOverlay({ gameState, isHost, onRematch, isSpectator, isP
   const hostId = useGameStore(s => s.hostId);
   const recordGame = useStatsStore(s => s.recordGame);
   const reducedMotionEnabled = useSettingsStore(s => s.reducedMotionEnabled);
+  const tableHints = useSettingsStore(s => s.tableHintsEnabled);
   const [statsRecorded, setStatsRecorded] = useState(false);
   const [showFullTruth, setShowFullTruth] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -107,6 +110,9 @@ export function GameOverOverlay({ gameState, isHost, onRematch, isSpectator, isP
   // The server lets any connected player start the rematch once the host has dropped.
   const hostAway = !isSpectator && !roomPlayers.some(rp => rp.id === hostId && rp.connected && !rp.isBot);
   const lost = !isSpectator && !isMe;
+  /* The loss that ended the game had no knocked-out panel to be explained on. */
+  const lastLoss = lost && tableHints ? explainLastLoss(gameState.actionLog, gameState.myId) : null;
+  const lostNow = lastLoss?.turnNumber === gameState.actionLog.at(-1)?.turnNumber ? lastLoss : null;
   const personal = isSpectator ? null : isMe ? winnerFlavor : loserFlavor;
   // "Quick Exit" for you says what the line under the title already says
   // (loserLine leads with "You were the first player out").
@@ -139,6 +145,7 @@ export function GameOverOverlay({ gameState, isHost, onRematch, isSpectator, isP
                     : t('gameover.titleNobodyWins')}
               </h1>
               {personal && <p className="gameover-subtitle text-coup-accent">{recapText(personal)}</p>}
+              {lostNow && <LossReason explanation={lostNow} />}
               {predictions.mine && <p className="gameover-subtitle text-coup-ink">{recapText(predictions.mine)}</p>}
             </div>
           </header>

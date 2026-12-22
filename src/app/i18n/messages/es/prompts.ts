@@ -86,6 +86,21 @@ const prompts: NamespaceTranslation<'prompts'> = {
   'reveal.caught': 'Farol descubierto',
   'reveal.mustLose': '{name} debe perder una carta',
   'reveal.swap': '{count, plural, one {La carta vuelve al mazo y se saca otra en su lugar.} other {Las cartas mostradas vuelven al mazo y se sacan otras en su lugar.}}',
+
+  // ── Table hints ──
+  'risk.both': 'Tienes 2 cartas. Un desafío equivocado o un farol de {character} descubierto te cuesta las dos: una por el error y otra por el Asesinato.',
+  'risk.challenge': 'Tienes 2 cartas. Un desafío equivocado te cuesta las dos: una por el desafío y otra por el Asesinato.',
+  'risk.block': 'Tienes 2 cartas. Un farol de {character} descubierto te cuesta las dos: una por el farol y otra por el Asesinato.',
+  'why.coup': '{by} lanzó un Coup contra ti. Un Coup no se puede bloquear ni desafiar.',
+  'why.assassination': '{by} te asesinó y el Asesinato no se bloqueó.',
+  'why.wrongChallenge': 'Desafiaste a {other} por declarar {character}, y era verdad. Un desafío equivocado cuesta una carta.',
+  'why.wrongBlockChallenge': 'Desafiaste a {other} por bloquear con {character}, y era verdad. Un desafío equivocado cuesta una carta.',
+  'why.claimBluff': 'Declaraste {character} sin tener la carta y {by} te desafió. Un farol descubierto cuesta una carta.',
+  'why.blockBluff': 'Bloqueaste con {character} sin tener la carta y {by} te desafió. Un farol descubierto cuesta una carta.',
+  'why.embezzleWrongChallenge': 'Desafiaste a {other} por declarar que no tenía {character}, y era verdad. Un desafío equivocado cuesta una carta.',
+  'why.embezzleCaught': 'Declaraste que no tenías {character}, pero tenías la carta, y {by} te desafió. Un farol descubierto cuesta una carta.',
+  'why.bothWrongChallenge': '2 cartas en un solo turno. Una porque desafiaste a {other} por declarar {character}, y era verdad. Otra por el Asesinato, que un desafío equivocado no detiene.',
+  'why.bothCaughtBlock': '2 cartas en un solo turno. Una porque {by} descubrió tu farol de {character}. Otra por el Asesinato lanzado por {assassin}, que un farol descubierto no detiene.',
 };
 
 export default prompts;

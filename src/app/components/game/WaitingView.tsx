@@ -7,6 +7,9 @@ import { usePendingAnswer } from '../../hooks/usePendingAnswer';
 import { haptic } from '../../utils/haptic';
 import { useT } from '../../i18n';
 import { playerName } from './tableText';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { explainLastLoss } from '../../utils/lossReason';
+import { LossReason } from './LossReason';
 
 interface WaitingViewProps {
   gameState: ClientGameState;
@@ -45,6 +48,7 @@ const PICK_GUARD_MS = 500;
 export function WaitingView({ gameState, onLeave, onNewGame, busy }: WaitingViewProps) {
   const t = useT();
   const { pending, answer } = usePendingAnswer(gameState);
+  const tableHints = useSettingsStore(s => s.tableHintsEnabled);
   const { turnPhase, myId, players, myPrediction } = gameState;
 
   const me = players.find(p => p.id === myId);
@@ -76,6 +80,8 @@ export function WaitingView({ gameState, onLeave, onNewGame, busy }: WaitingView
           ways out below it are always on screen. */}
       <div className="watch-body">
         <p className="watch-title type-display">{t('game.watch.title')}</p>
+        {/* A last card goes with no prompt, so this panel is where its reason can be read. */}
+        {tableHints && <LossReason explanation={explainLastLoss(gameState.actionLog, myId)} />}
         <p className="watch-copy" role="status">
           {!picked
             ? t('game.predict.prompt', { shared })

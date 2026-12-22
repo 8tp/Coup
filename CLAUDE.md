@@ -113,7 +113,10 @@ Not every turn visits every phase. Income resolves immediately. Coup skips to In
 | `src/app/utils/quickPlay.ts` | Play vs Bots: the remembered Classic/Reformation choice and the one start sequence, shared by the home screen and New game |
 | `src/app/hooks/useInviteShare.ts` | Room invite link and the native share sheet where supported (logic in `utils/inviteShare.ts`) |
 | `src/app/stores/gameStore.ts` | Zustand store: connection, room, game, chat, sound, reactions, error |
-| `src/app/stores/settingsStore.ts` | Zustand store: hapticEnabled, textSize (persisted to localStorage) |
+| `src/app/stores/settingsStore.ts` | Zustand store: hapticEnabled, textSize, tableHintsEnabled (persisted to localStorage) |
+| `src/app/utils/claimHints.ts` | Table hints: whether a claim matches your own face-down cards, and when an Assassinate could cost you both cards (pure, hints only) |
+| `src/app/utils/lossReason.ts` | Table hints: why you lost a card, read from the structured log and phase state (pure) |
+| `src/app/components/game/ClaimMark.tsx`, `LossReason.tsx`, `table/LatestEvent.tsx` | Table hints UI: honest or bluff marks, loss reasons and the double-loss warning, the latest event strip below 1024px |
 | `src/app/utils/haptic.ts` | Haptic feedback: vibration API with iOS Safari checkbox-switch fallback |
 | `src/app/audio/SoundEngine.ts` | Audio graph and measured mix: recorded ElevenLabs cues with synth fallbacks, music beds with crossfades and ducking (see docs/AUDIO.md, docs/AUDIO-MIX.md) |
 | `src/app/components/game/GameTable.tsx` | Main game layout: the oval "court table" (seats on the rim, centre stage, dock, log drawer) |
@@ -126,7 +129,7 @@ Not every turn visits every phase. Income resolves immediately. Coup skips to In
 | `src/app/components/game/GameOverOverlay.tsx` | Game over screen with rematch flow |
 | `src/app/components/game/ReactionPicker.tsx` | Emoji reaction selector (12 reactions) |
 | `src/app/components/game/ReactionBubble.tsx` | Displays active reaction above a player seat |
-| `src/app/components/settings/SettingsModal.tsx` | Settings: sound, haptic feedback, text size, in-app feedback form (plus a GitHub issues link) |
+| `src/app/components/settings/SettingsModal.tsx` | Settings: sound, haptic feedback, table hints, text size, in-app feedback form (plus a GitHub issues link) |
 | `src/app/components/lobby/AddBotModal.tsx` | Modal with name input + personality selector (7 personality buttons) for adding bots |
 | `src/app/components/game/ExaminePrompt.tsx` | Inquisitor examine decision UI: shows revealed card, Return or Force Swap buttons |
 | `src/app/components/icons/InquisitorIcon.tsx` | Inquisitor SVG icon (all-seeing eye, teal) |

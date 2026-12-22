@@ -27,6 +27,8 @@ import { PracticeCoach } from './PracticeCoach';
 import { ClaimPlaque } from './table/ClaimPlaque';
 import { CoinFlights } from './table/CoinFlights';
 import { LogTicker } from './table/LogTicker';
+import { LatestEvent } from './table/LatestEvent';
+import { LossNote } from './LossReason';
 import { TableTalk } from './table/TableTalk';
 import { SeatSpeech } from './table/SeatSpeech';
 import { seatAngles, seatPoint } from './table/seatLayout';
@@ -61,6 +63,7 @@ import {
 import fx from '../../fx';
 import { getSoundEngine } from '../../audio/SoundEngine';
 import { useGameStore } from '../../stores/gameStore';
+import { useSettingsStore } from '../../stores/settingsStore';
 import { characterCardVars } from '../../utils/characterPalette';
 import { haptic } from '../../utils/haptic';
 import { canBlockDuringChallenge } from '../../utils/blockOptions';
@@ -1029,7 +1032,11 @@ export function GameTable({ gameState, chatMessages, onSendChat, onSendReaction,
       <ExaminePrompt gameState={gameState} />
     </div>
   );
-  const angles = seatAngles(opponents.length, compactTable);
+  /* The ticker beside the hand is a desktop thing. Below 1024px the newest
+     line gets a strip of its own under the header (Settings > Table hints). */
+  const tableHints = useSettingsStore(s => s.tableHintsEnabled);
+  const showLatest = tableHints && promptsInDock;
+  const angles = seatAngles(opponents.length, compactTable, showLatest);
 
   /* The discard: every influence anyone has lost, in the order it fell. There
      is no discard array on the wire — a revealed influence stays in its
@@ -1052,7 +1059,7 @@ export function GameTable({ gameState, chatMessages, onSendChat, onSendReaction,
 
   return (
     <div
-      className="court-root"
+      className={`court-root ${showLatest ? 'has-latest' : ''}`}
       style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))', paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
     >
       <header className="court-header">
@@ -1118,6 +1125,8 @@ export function GameTable({ gameState, chatMessages, onSendChat, onSendReaction,
         </div>
       )}
       {reconnecting && <div className="court-banner court-banner-warn">{t('game.reconnecting')}</div>}
+
+      {showLatest && <LatestEvent log={gameState.actionLog} onOpen={() => setLogOpen(true)} />}
 
       {/* A callout over the table that points at what each tip is about —
           see PracticeCoach. It takes no layout space of its own. */}
@@ -1222,6 +1231,7 @@ export function GameTable({ gameState, chatMessages, onSendChat, onSendReaction,
           <div className="court-dock-actions" data-coach-anchor="dock">
             {promptsInDock && promptStack}
             <ActionBar gameState={gameState} />
+            {tableHints && <LossNote gameState={gameState} />}
             <WaitingView gameState={gameState} onLeave={onLeaveTable} onNewGame={onNewGame} busy={newGamePending} />
           </div>
         )}

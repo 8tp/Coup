@@ -122,6 +122,26 @@ const prompts = {
   'reveal.caught': 'Caught bluffing',
   'reveal.mustLose': '{name} must lose a card',
   'reveal.swap': '{count, plural, one {The card goes back into the deck. A replacement is drawn.} other {The shown cards go back into the deck. Replacements are drawn.}}',
+
+  // ── Table hints ──
+  // On an Assassinate aimed at you while you hold 2 cards. {character} is Contessa.
+  'risk.both': 'You hold 2 cards. A wrong challenge or a caught {character} bluff costs both: one for the mistake, one for the assassination.',
+  // The same when you hold the Contessa, so only a wrong challenge can cost both.
+  'risk.challenge': 'You hold 2 cards. A wrong challenge costs both: one for the challenge, one for the assassination.',
+  // The same once you can no longer challenge.
+  'risk.block': 'You hold 2 cards. A caught {character} bluff costs both: one for the bluff, one for the assassination.',
+  // Why you lost a card. {by}, {other} and {assassin} are player names; {character} is a glossary name.
+  'why.coup': "{by} launched a Coup against you. A Coup can't be blocked or challenged.",
+  'why.assassination': "{by} assassinated you, and the assassination wasn't blocked.",
+  'why.wrongChallenge': "You challenged {other}'s {character}, and it was real. A wrong challenge costs a card.",
+  'why.wrongBlockChallenge': "You challenged {other}'s {character} block, and the {character} was real. A wrong challenge costs a card.",
+  'why.claimBluff': 'You claimed {character} without holding it, and {by} challenged you. A caught bluff costs a card.',
+  'why.blockBluff': 'You blocked with {character} without holding it, and {by} challenged you. A caught bluff costs a card.',
+  'why.embezzleWrongChallenge': "You challenged {other}'s claim to have no {character}, and it was true. A wrong challenge costs a card.",
+  'why.embezzleCaught': 'You claimed to have no {character} while holding one, and {by} challenged you. A caught bluff costs a card.',
+  // Both cards in one turn, through one assassination: your mistake, then the assassination.
+  'why.bothWrongChallenge': "2 cards in one turn. One because you challenged {other}'s {character}, and it was real. One for the assassination, which a wrong challenge doesn't stop.",
+  'why.bothCaughtBlock': '2 cards in one turn. One because {by} caught your {character} bluff. One for the assassination by {assassin}, which a caught bluff doesn\'t stop.',
 } satisfies Record<`loss.${LossReason}` | `lossWatch.${LossReason}`, string> & Record<string, string>;
 
 export default prompts;

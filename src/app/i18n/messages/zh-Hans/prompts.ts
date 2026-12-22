@@ -97,6 +97,21 @@ const prompts: NamespaceTranslation<'prompts'> = {
   'reveal.caught': '诈唬被识破',
   'reveal.mustLose': '{name} 必须失去一张牌',
   'reveal.swap': '{count, plural, =1 {这张牌洗回牌堆，补抽一张新牌。} other {亮出的牌洗回牌堆，补抽新牌。}}',
+
+  // ── Table hints ──
+  'risk.both': '你有 2 张牌。质疑错误或{character}诈唬被识破，都会失去这两张：一张因为失误，一张因为暗杀。',
+  'risk.challenge': '你有 2 张牌。质疑错误会失去这两张：一张因为质疑，一张因为暗杀。',
+  'risk.block': '你有 2 张牌。{character}诈唬被识破会失去这两张：一张因为诈唬，一张因为暗杀。',
+  'why.coup': '{by} 对你发动政变。政变不能阻挡，也不能质疑。',
+  'why.assassination': '{by} 暗杀了你，暗杀没有被阻挡。',
+  'why.wrongChallenge': '你质疑 {other} 的{character}，但对方真的有。质疑错误会失去一张牌。',
+  'why.wrongBlockChallenge': '你质疑 {other} 用{character}阻挡，但对方真的有。质疑错误会失去一张牌。',
+  'why.claimBluff': '你没有{character}却声称有，被 {by} 质疑。诈唬被识破会失去一张牌。',
+  'why.blockBluff': '你没有{character}却用它阻挡，被 {by} 质疑。诈唬被识破会失去一张牌。',
+  'why.embezzleWrongChallenge': '{other} 声称没有{character}，你提出质疑，但对方真的没有。质疑错误会失去一张牌。',
+  'why.embezzleCaught': '你有{character}却声称没有，被 {by} 质疑。诈唬被识破会失去一张牌。',
+  'why.bothWrongChallenge': '一个回合失去 2 张牌。一张因为你质疑 {other} 的{character}，但对方真的有。另一张因为暗杀，质疑错误并不能阻止它。',
+  'why.bothCaughtBlock': '一个回合失去 2 张牌。一张因为 {by} 识破了你的{character}诈唬。另一张因为 {assassin} 的暗杀，被识破的诈唬挡不住它。',
 };
 
 export default prompts;
