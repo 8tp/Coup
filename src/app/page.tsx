@@ -21,14 +21,14 @@ import {
   NAME_MAX_LENGTH,
   QUICK_PLAY_BOT_COUNT,
 } from '@/shared/constants';
-import { GameMode } from '@/shared/types';
+import { Character, GameMode } from '@/shared/types';
 import { haptic } from './utils/haptic';
 import { loadSavedPlayerName, savePlayerName } from './utils/playerName';
 import { loadOrCreateSuggestedName } from './utils/suggestedName';
-import { buildBots } from './utils/botFill';
+import { loadQuickPlayMode, quickPlayRules, saveQuickPlayMode, startQuickPlay } from './utils/quickPlay';
 import { DEFAULT_PRACTICE_OPTIONS, practiceBots, practiceOptionsForMode, type PracticeOptions } from './utils/practiceSetup';
 import { useLobbyMusic } from './hooks/useMusicDirector';
-import { useT } from './i18n';
+import { characterName, gameModeName, useT } from './i18n';
 import { clampToGraphemes } from '@/shared/textLimits';
 
 /** Figures (counts, seat ratios) in the figure face, inside a translated sentence. */
@@ -55,6 +55,8 @@ function HomeContent() {
   /** The name we filled in for a first-time visitor; '' for a returning one. */
   const [suggestedName, setSuggestedName] = useState('');
   const [roomCode, setRoomCode] = useState(joinCode ?? '');
+  /** The rules Play vs Bots deals. Classic until the last choice is read after mount. */
+  const [quickPlayMode, setQuickPlayMode] = useState<GameMode>(GameMode.Classic);
   const [loading, setLoading] = useState(false);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -70,6 +72,10 @@ function HomeContent() {
   // Prefill the name: the one used last time, or a suggestion on a first
   // visit, so Play vs Bots is a single tap. A layout effect, so the field is
   // never painted empty and then filled.
+  useLayoutEffect(() => {
+    setQuickPlayMode(loadQuickPlayMode());
+  }, []);
+
   useLayoutEffect(() => {
     const saved = loadSavedPlayerName();
     if (saved) {
@@ -220,27 +226,20 @@ function HomeContent() {
     }
   };
 
-  /** One click to a running game: private room, random-personality bots, started immediately. */
+  /** One click to a running game: private room, the chosen rules, random-personality bots, started immediately. */
   const handleQuickPlay = async () => {
     haptic(80);
     if (!name.trim()) { setError(t('errors.enterName')); return; }
     setLoading(true);
-    let roomCreated = false;
     try {
-      const playerName = name.trim();
       leaveStaleRoom();
-      const result = await createRoom(playerName, false, 'quick_play');
-      roomCreated = true;
-      savePlayerName(playerName);
-      setRoom(result.roomCode, result.playerId);
-      await addBots(buildBots(QUICK_PLAY_BOT_COUNT, [playerName]));
-      startGame();
-      router.push(`/game/${result.roomCode}`);
+      const { roomCode: newRoom } = await startQuickPlay(
+        { createRoom, updateRoomSettings, addBots, startGame, leaveRoom },
+        name.trim(),
+        quickPlayRules(quickPlayMode),
+      );
+      router.push(`/game/${newRoom}`);
     } catch (e: unknown) {
-      if (roomCreated) {
-        leaveRoom();
-        clearRoom();
-      }
       setError(e instanceof Error ? e.message : t('errors.quickPlayFailed'));
     } finally {
       setLoading(false);
@@ -360,6 +359,29 @@ function HomeContent() {
                 autoComplete="nickname"
                 enterKeyHint="go"
               />
+
+              <div className="menu-mode">
+                <div className="lobby-seg" role="radiogroup" aria-label={t('lobby.gameMode')} aria-describedby="quick-play-note">
+                  {[GameMode.Classic, GameMode.Reformation].map(m => (
+                    <button
+                      key={m}
+                      type="button"
+                      role="radio"
+                      aria-checked={quickPlayMode === m}
+                      className={quickPlayMode === m ? 'is-on' : ''}
+                      onClick={() => { haptic(); setQuickPlayMode(m); saveQuickPlayMode(m); }}
+                    >
+                      {gameModeName(t, m)}
+                    </button>
+                  ))}
+                </div>
+                <p id="quick-play-note" className="menu-mode-note">
+                  {t('home.reformationAdds', {
+                    reformation: gameModeName(t, GameMode.Reformation),
+                    inquisitor: characterName(t, Character.Inquisitor),
+                  })}
+                </p>
+              </div>
 
               <button className="btn-primary menu-play" onClick={() => { if (!needName()) handleQuickPlay(); }} disabled={loading}>
                 <span>{loading ? t('home.dealing') : t('home.playVsBots')}</span>

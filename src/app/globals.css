@@ -2256,6 +2256,19 @@
     margin-bottom: -0.4rem;
   }
 
+  /* Which rules Play vs Bots deals: the lobby's segmented control, and one line on what Reformation adds. */
+  .menu-mode {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .menu-mode-note {
+    font-size: var(--step--1);
+    line-height: 1.35;
+    color: var(--ink-mute);
+  }
+
   .menu-play {
     flex-direction: column;
     gap: 0.15rem;
