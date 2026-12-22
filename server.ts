@@ -123,8 +123,8 @@ app.prepare().then(() => {
     res.redirect(308, target + req.url.slice(req.path.length));
   });
 
-  // Let Next.js handle all other routes
-  server.all('*', (req, res) => {
+  // Let Next.js handle all other routes, `/` included (Express 5 needs the wildcard named)
+  server.all('/{*path}', (req, res) => {
     return handle(req, res);
   });
 
