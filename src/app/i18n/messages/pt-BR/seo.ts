@@ -30,7 +30,7 @@ const seo: NamespaceTranslation<'seo'> = {
   faqPlayersQ: 'Quantas pessoas podem jogar?',
   faqPlayersA: 'De {min, number} a {max, number} jogadores. Os bots ocupam os lugares vazios, então dá para jogar mesmo sem companhia.',
   faqReformationQ: 'O que é a expansão Reforma?',
-  faqReformationA: 'A Reforma divide a mesa em duas facções, Lealistas e Reformistas. Enquanto as duas facções estão no jogo, você não pode dar um Golpe, Assassinar nem Extorquir alguém do seu lado. A expansão traz as ações Converter e Desviar e a Reserva do Tesouro, e o Inquisidor pode substituir o Embaixador. O host ativa a Reforma nas configurações da sala.',
+  faqReformationA: 'A Reforma divide a mesa em duas facções, Lealistas e Reformistas. Enquanto as duas facções estão no jogo, você não pode dar um Golpe, Assassinar nem Extorquir alguém do seu lado. A expansão traz as ações Converter e Desviar e a Reserva do Tesouro, e o Inquisidor pode substituir o Embaixador. Escolha a Reforma acima de “Jogar contra bots”, ou o host pode ativá-la nas configurações da sala.',
   credit: 'Coup Online é uma adaptação não oficial, feita por fãs, de Coup, jogo de cartas criado por Rikki Tahta e publicado pela La Mame Games e pela Indie Boards & Cards. O Coup Online não é afiliado a eles nem endossado por eles.',
   languages: 'Idioma',
   suggestion: 'Ler em português',

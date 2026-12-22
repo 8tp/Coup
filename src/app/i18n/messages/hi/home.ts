@@ -12,6 +12,7 @@ const home: NamespaceTranslation<'home'> = {
   nameLabel: 'आपका नाम',
   playVsBots: 'बॉट्स से खेलें',
   playVsBotsSub: 'अभी शुरू · {count, plural, one {# विरोधी} other {# विरोधी}}',
+  reformationAdds: '{reformation} में दो गुट और {inquisitor} जुड़ते हैं। {inquisitor} विरोधी का एक कार्ड देख सकता है।',
   dealing: 'कार्ड बँट रहे हैं…',
   createRoom: 'रूम बनाएँ',
   joinRoom: 'रूम में जुड़ें',

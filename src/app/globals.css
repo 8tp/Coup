@@ -2256,6 +2256,19 @@
     margin-bottom: -0.4rem;
   }
 
+  /* Which rules Play vs Bots deals: the lobby's segmented control, and one line on what Reformation adds. */
+  .menu-mode {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .menu-mode-note {
+    font-size: var(--step--1);
+    line-height: 1.35;
+    color: var(--ink-mute);
+  }
+
   .menu-play {
     flex-direction: column;
     gap: 0.15rem;
@@ -2783,6 +2796,11 @@
     width: 100%;
     max-width: 26rem;
     margin-top: 0.25rem;
+  }
+
+  /* The native share sheet, where there is one: the main way to invite, over the two copy buttons. */
+  .lobby-share .btn-primary {
+    grid-column: 1 / -1;
   }
 
   .lobby-share .btn-secondary {

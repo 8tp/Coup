@@ -113,6 +113,14 @@ const lobby = {
   copied: 'Copied',
   copyLink: 'Copy link',
   copyLinkFailed: 'Copy failed. Select the link above.',
+
+  // The phone's own share sheet (lobby and QRShareModal), only where the browser has one
+  /** Main button: open the share sheet. Verb phrase, short. */
+  shareInvite: 'Share invite',
+  /** The message a friend receives, with the room link after it. `{code}` is the 4-letter room code. */
+  shareText: 'Play Coup with me. Room code: {code}',
+  /** Under the room code when copying fails and Share invite is on screen. */
+  copyFailedUseCode: 'Copy failed. Friends can join with the code above.',
 } satisfies Record<string, string>;
 
 export default lobby;

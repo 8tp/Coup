@@ -6,15 +6,14 @@ import { useSocket } from '../../hooks/useSocket';
 import { useGameStore } from '../../stores/gameStore';
 import { GameTable } from '../../components/game/GameTable';
 import { useGameMusic } from '../../hooks/useMusicDirector';
-import { QUICK_PLAY_BOT_COUNT } from '@/shared/constants';
-import { buildBots } from '../../utils/botFill';
-import { loadSavedPlayerName, savePlayerName } from '../../utils/playerName';
+import { loadSavedPlayerName } from '../../utils/playerName';
+import { loadQuickPlayMode, quickPlayRules, startQuickPlay } from '../../utils/quickPlay';
 import { getT, useT } from '../../i18n';
 
 export default function GamePage() {
   const t = useT();
   const router = useRouter();
-  const { sendChat, sendReaction, rematch, stopSpectating, leaveRoom, createRoom, addBots, startGame } = useSocket();
+  const { sendChat, sendReaction, rematch, stopSpectating, leaveRoom, createRoom, updateRoomSettings, addBots, startGame } = useSocket();
 
   const { gameState, chatMessages, playerId, hostId, error, isSpectator } = useGameStore();
   const [isPracticeRoom, setIsPracticeRoom] = useState(false);
@@ -92,7 +91,8 @@ export default function GamePage() {
   }, [clearPracticeSession, leaveRoom, router]);
 
   /* The menu's Play vs Bots (`handleQuickPlay` in app/page.tsx), from the
-     table: leave this room, open a new one, seat the bots and deal. */
+     table: leave this room, open a new one with the same rules as the game on
+     the table, seat the bots and deal. */
   const handleNewGame = useCallback(async () => {
     if (dealingNew) return;
     const current = useGameStore.getState();
@@ -102,29 +102,24 @@ export default function GamePage() {
       handleLeaveTable();
       return;
     }
+    const rules = current.gameState ?? quickPlayRules(loadQuickPlayMode());
     setDealingNew(true);
     leaveRoom();
     clearPracticeSession();
     setIsPracticeRoom(false);
-    let roomCreated = false;
     try {
-      const result = await createRoom(playerName, false, 'quick_play');
-      roomCreated = true;
-      savePlayerName(playerName);
-      useGameStore.getState().setRoom(result.roomCode, result.playerId);
-      await addBots(buildBots(QUICK_PLAY_BOT_COUNT, [playerName]));
-      startGame();
-      router.replace(`/game/${result.roomCode}`);
+      const { roomCode } = await startQuickPlay(
+        { createRoom, updateRoomSettings, addBots, startGame, leaveRoom },
+        playerName,
+        { gameMode: rules.gameMode, useInquisitor: rules.useInquisitor },
+      );
+      router.replace(`/game/${roomCode}`);
     } catch (e: unknown) {
-      if (roomCreated) {
-        leaveRoom();
-        useGameStore.getState().clearRoom();
-      }
       setDealingNew(false);
       useGameStore.getState().setError(e instanceof Error ? e.message : getT()('game.newGameFailed'));
       router.push('/');
     }
-  }, [addBots, clearPracticeSession, createRoom, dealingNew, handleLeaveTable, leaveRoom, router, startGame]);
+  }, [addBots, clearPracticeSession, createRoom, dealingNew, handleLeaveTable, leaveRoom, router, startGame, updateRoomSettings]);
 
   if (!gameState) {
     return (

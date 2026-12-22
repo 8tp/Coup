@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Modal } from '../ui/Modal';
+import { useInviteShare } from '../../hooks/useInviteShare';
 import { haptic } from '../../utils/haptic';
 import { useT } from '../../i18n';
 
@@ -16,15 +17,8 @@ export function QRShareModal({ open, onClose, roomCode }: QRShareModalProps) {
   const t = useT();
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
-  const [url, setUrl] = useState(`https://coup.8tp.dev/lobby/${roomCode}`);
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setUrl(`${window.location.origin}/lobby/${roomCode}`);
-    }
-  }, [roomCode]);
-
-  const handleCopyLink = () => {
+  const copyLink = (link: string) => {
     haptic();
     setCopied(true);
     setCopyError(false);
@@ -37,12 +31,14 @@ export function QRShareModal({ open, onClose, roomCode }: QRShareModalProps) {
       return;
     }
 
-    navigator.clipboard.writeText(url).catch(() => {
+    navigator.clipboard.writeText(link).catch(() => {
       setCopyError(true);
       setCopied(false);
       setTimeout(() => setCopyError(false), 2000);
     });
   };
+
+  const { url, canShare, share } = useInviteShare(roomCode, copyLink);
 
   return (
     <Modal open={open} onClose={onClose} title={t('lobby.shareRoom')}>
@@ -59,11 +55,17 @@ export function QRShareModal({ open, onClose, roomCode }: QRShareModalProps) {
           {copyError && <span className="text-red-300">{t('lobby.copyLinkFailed')}</span>}
         </p>
 
-        {/* Copy Link Button */}
+        {canShare && (
+          <button type="button" onClick={() => { haptic(); share(); }} className="btn-primary w-full">
+            {t('lobby.shareInvite')}
+          </button>
+        )}
+
+        {/* Copy Link Button: the main action only where there is no share sheet */}
         <button
           type="button"
-          onClick={handleCopyLink}
-          className="btn-primary w-full"
+          onClick={() => copyLink(url)}
+          className={`${canShare ? 'btn-secondary' : 'btn-primary'} w-full`}
         >
           {copied ? t('lobby.copied') : t('lobby.copyLink')}
         </button>

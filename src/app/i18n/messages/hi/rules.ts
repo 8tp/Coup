@@ -51,7 +51,7 @@ const rules: NamespaceTranslation<'rules'> = {
   'forced': 'अगर बारी की शुरुआत में आपके पास {forcedCoup, plural, one {# या ज़्यादा सिक्के} other {# या ज़्यादा सिक्के}} हैं, तो {coup} करना ही होगा।',
 
   'reformation.whatIsHeading': '{reformation} क्या है?',
-  'reformation.whatIs': '{reformation} एक एक्सपेंशन है, जो गुट, तीन चालें ({convert}, {embezzle} और {examine}) और <inq>{inquisitor}</inq> जोड़ता है। गेम शुरू होने से पहले लॉबी की सेटिंग्स में इसे चालू करें।',
+  'reformation.whatIs': '{reformation} एक एक्सपेंशन है, जो गुट, तीन चालें ({convert}, {embezzle} और {examine}) और <inq>{inquisitor}</inq> जोड़ता है। इसे “बॉट्स से खेलें” बटन के ऊपर चुनें, या गेम शुरू होने से पहले लॉबी की सेटिंग्स में चालू करें।',
   'reformation.quickStartHeading': 'फटाफट समझें',
   'reformation.quick1': 'निशाना चुनने से पहले गुट के निशान देखें: <loy>{loyalistMark}</loy> और <ref>{reformistMark}</ref>।',
   'reformation.quick2': '{convert} से निशाने की पाबंदी हटाएँ, किसी साथी को बचाएँ, या रिज़र्व में सिक्के डालें।',

@@ -52,7 +52,7 @@ const rules: NamespaceTranslation<'rules'> = {
   forced: '如果回合开始时你有 {forcedCoup, plural, other {# 枚或更多金币}}，就必须发动{coup}。',
 
   'reformation.whatIsHeading': '{reformation}扩展简介',
-  'reformation.whatIs': '{reformation}是一个扩展，加入了阵营、三个新行动（{convert}、{embezzle}和{examine}）以及<inq>{inquisitor}</inq>。开局前在房间设置里开启。',
+  'reformation.whatIs': '{reformation}是一个扩展，加入了阵营、三个新行动（{convert}、{embezzle}和{examine}）以及<inq>{inquisitor}</inq>。在“人机对战”按钮上方选择，或开局前在房间设置里开启。',
   'reformation.quickStartHeading': '快速上手',
   'reformation.quick1': '选目标前先看阵营标记：<loy>{loyalistMark}</loy> 和 <ref>{reformistMark}</ref>。',
   'reformation.quick2': '用{convert}解除目标限制、救下盟友，或者把金币存进储备金。',

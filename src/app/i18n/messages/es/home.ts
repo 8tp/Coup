@@ -12,6 +12,7 @@ const home: NamespaceTranslation<'home'> = {
   nameLabel: 'Tu nombre',
   playVsBots: 'Jugar con bots',
   playVsBotsSub: 'Empieza ya · {count, plural, one {# rival} other {# rivales}}',
+  reformationAdds: '{reformation} añade dos facciones y el {inquisitor}, que puede mirar una carta de un rival.',
   dealing: 'Repartiendo…',
   createRoom: 'Crear sala',
   joinRoom: 'Unirse a sala',
