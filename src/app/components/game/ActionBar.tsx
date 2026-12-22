@@ -634,7 +634,10 @@ export function ActionBar({ gameState }: ActionBarProps) {
           })();
 
           const Icon = a.icon;
-          const claim = tableHints ? actionClaim(a.type, me.influences, useInquisitor) : null;
+          // No mark on an action you cannot take: there is no claim to weigh yet.
+          const claim = tableHints && (gate.ok || actionPending) ? actionClaim(a.type, me.influences, useInquisitor) : null;
+          // The empty reserve has a short form for the button; a tap still gives the whole sentence.
+          const line = gate.ok || gate.reason.key === 'reserveEmpty' ? a.desc : refusalText(t, gate.reason);
 
           return (
             <RefusalHost
@@ -667,7 +670,7 @@ export function ActionBar({ gameState }: ActionBarProps) {
                       <div className="type-display text-step-0 leading-tight">{actionName(t, a.type)}</div>
                     )}
                     <div className="text-[11.5px] text-coup-ink-mute leading-snug mt-0.5">
-                      {gate.ok ? a.desc : refusalText(t, gate.reason)}
+                      {line}
                     </div>
                   </div>
                 </div>

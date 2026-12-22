@@ -5915,6 +5915,51 @@
   .court-dock-actions .prompt-action > .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  /* Opaque, as it is below a desktop: a tall panel reaches the treasury, and
+     the coins must not read through the timer and between the buttons. */
+  .court-dock-actions .prompt-action {
+    background-color: var(--raised);
+  }
+}
+
+/* Reformation has ten actions, four rows of them. On a short laptop the panel
+   closes up to stay off the seat above it. It still covers the treasury and
+   the reserve, so on your turn those leave the felt instead of being cut in
+   half; the Embezzle button says how many coins the reserve holds. */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .court-root:has(.coin-well-reserve) .court-dock-actions .prompt-action {
+    padding: 0.5rem;
+  }
+
+  .court-root:has(.coin-well-reserve) .court-dock-actions .prompt-action > .grid {
+    gap: 0.35rem;
+  }
+
+  .court-root:has(.coin-well-reserve) .court-dock-actions .prompt-action > .grid button {
+    padding: 0.3rem 0.4rem;
+  }
+
+  /* Coup, the last of the ten, takes the fourth row to itself on one line. */
+  .court-root:has(.coin-well-reserve) .court-dock-actions .prompt-action > .grid > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .court-root:has(.coin-well-reserve):has(.court-dock-actions .prompt-action) .court-objects > .table-object:not(:first-child) {
+    visibility: hidden;
+  }
+}
+
+/* A 1024px laptop or a tablet on its side: three columns of ten actions leave
+   no width for the icons, and with them "Assassinate" ran out of its button. */
+@media (min-width: 1024px) and (max-width: 1199px) and (max-height: 860px) {
+  .court-root:has(.coin-well-reserve) .court-dock-actions .prompt-action > .grid button svg {
+    display: none;
+  }
+
+  .court-root:has(.coin-well-reserve) .court-dock-actions .prompt-action > .grid button .flex {
+    gap: 0;
+  }
 }
 
 /* Below a desktop the actions are a sheet over the near half of the table:
