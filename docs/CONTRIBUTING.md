@@ -33,7 +33,7 @@ Feature suggestions are welcome! Use the [Feedback / Feature Request template](h
 
 ### Prerequisites
 
-- Node.js 20.19+ (or 22.12+) to satisfy the current Vite/Vitest toolchain
+- Node.js 24, the version CI and production run
 - npm (comes with Node.js)
 - Git
 
@@ -120,6 +120,7 @@ The development server runs at `http://localhost:3000` with hot reloading for bo
    npm test
    npm run test:e2e
    npm run build
+   npm run smoke      # starts the built server on port 3201 and checks that it answers
    ```
 
 4. **Test manually** with at least 2 browser tabs to verify multiplayer behavior

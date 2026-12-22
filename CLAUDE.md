@@ -30,6 +30,9 @@ npm run test:watch
 # Production build
 npm run build
 
+# Start the built server, check that it answers, stop it (also a CI step)
+npm run smoke
+
 # Start production server
 npm start
 ```

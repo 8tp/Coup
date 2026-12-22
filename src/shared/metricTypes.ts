@@ -1,4 +1,13 @@
+import type { Locale } from './i18n/locales';
 import { BotPersonality, BotReplaceReason, GameMode, RoomOrigin } from './types';
+
+/**
+ * How many human seats play in each language, e.g. `{"en":1,"pt-BR":2}`.
+ * Sums to the human count; `unknown` is a client that did not say (an older
+ * one) or sent something else. Counts only: a language is never recorded
+ * next to a name, seat, IP or socket id.
+ */
+export type LocaleCounts = Partial<Record<Locale | 'unknown', number>>;
 
 /** Server-only per-room funnel bookkeeping held by RoomManager (never sent to clients). */
 export interface RoomMeta {
@@ -13,6 +22,7 @@ export interface RoomMeta {
     /** Seat counts at game start. */
     humans: number;
     bots: number;
+    locales: LocaleCounts;
     rematchIndex: number;
     finishedRecorded: boolean;
   } | null;
@@ -53,6 +63,7 @@ export interface GameStartedMetric {
   players: number;
   humans: number;
   bots: number;
+  locales: LocaleCounts;
   /** Bot personalities as configured in the lobby ('random' stays 'random'). */
   botPersonalities: BotPersonality[];
   /** Humans whose socket was down at the moment the host pressed Start. */
@@ -80,6 +91,7 @@ export interface GameFinishedMetric {
   /** Seat counts as of game start. */
   humans: number;
   bots: number;
+  locales: LocaleCounts;
   /** Human seats handed to bots during the game (disconnect / left / afk). */
   replacedByBot: number;
   eliminations: number;

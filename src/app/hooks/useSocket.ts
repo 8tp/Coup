@@ -4,11 +4,12 @@ import { useEffect, useRef, useCallback } from 'react';
 import { io, Socket } from 'socket.io-client';
 import type { ClientToServerEvents, ServerNotice, ServerToClientEvents } from '@/shared/protocol';
 import { describeAckError, describeServerError } from '../i18n/serverErrors';
-import { getT } from '../i18n/runtime';
+import { getT, resolvePreferredLocale } from '../i18n/runtime';
 import type { BotPersonality, ChallengeRevealEvent, ChatMessage, ClientGameState, ClientRoomPlayer, ClientSpectator, PublicRoomInfo, RoomOrigin, RoomSettings } from '@/shared/types';
 import type { FeedbackResponse, FeedbackSubmission } from '@/shared/feedbackTypes';
 import { FEEDBACK_ACK_TIMEOUT_MS } from '@/shared/constants';
 import { useGameStore } from '../stores/gameStore';
+import { useSettingsStore } from '../stores/settingsStore';
 
 type TypedSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
@@ -37,6 +38,15 @@ export function getSocket(): TypedSocket {
     });
   }
   return globalSocket;
+}
+
+/**
+ * The player's language, for the server's per-game counts only. Resolved the
+ * way I18nBootstrap does it, not read from the active catalog, which is still
+ * English while a translation downloads.
+ */
+function clientLocale() {
+  return resolvePreferredLocale(useSettingsStore.getState().locale);
 }
 
 /**
@@ -96,6 +106,7 @@ export function useSocket() {
           socket.emit('room:spectate', {
             roomCode: storedRoom,
             playerName: storedName,
+            locale: clientLocale(),
           }, (response) => {
             if (response.success && response.spectatorId) {
               sessionStorage.setItem('coup_player', response.spectatorId);
@@ -272,7 +283,7 @@ export function useSocket() {
 
   const createRoom = useCallback((playerName: string, isPublic?: boolean, origin?: RoomOrigin): Promise<{ roomCode: string; playerId: string }> => {
     return withTimeout(new Promise((resolve, reject) => {
-      socketRef.current.emit('room:create', { playerName, isPublic, origin }, (response) => {
+      socketRef.current.emit('room:create', { playerName, isPublic, origin, locale: clientLocale() }, (response) => {
         if (response.success && response.roomCode && response.playerId) {
           sessionStorage.removeItem(PRACTICE_ROOM_KEY);
           sessionStorage.setItem('coup_room', response.roomCode);
@@ -290,7 +301,7 @@ export function useSocket() {
 
   const joinRoom = useCallback((roomCode: string, playerName: string): Promise<{ roomCode: string; playerId: string }> => {
     return withTimeout(new Promise((resolve, reject) => {
-      socketRef.current.emit('room:join', { roomCode, playerName }, (response) => {
+      socketRef.current.emit('room:join', { roomCode, playerName, locale: clientLocale() }, (response) => {
         if (response.success && response.roomCode && response.playerId) {
           sessionStorage.removeItem(PRACTICE_ROOM_KEY);
           sessionStorage.setItem('coup_room', response.roomCode);
@@ -405,7 +416,7 @@ export function useSocket() {
 
   const spectateRoom = useCallback((roomCode: string, playerName: string): Promise<{ roomCode: string; spectatorId: string }> => {
     return withTimeout(new Promise((resolve, reject) => {
-      socketRef.current.emit('room:spectate', { roomCode, playerName }, (response) => {
+      socketRef.current.emit('room:spectate', { roomCode, playerName, locale: clientLocale() }, (response) => {
         if (response.success && response.roomCode && response.spectatorId) {
           sessionStorage.removeItem(PRACTICE_ROOM_KEY);
           sessionStorage.setItem('coup_room', response.roomCode);

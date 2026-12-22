@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Node.js-20.19%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 20.19+">
+  <img src="https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white" alt="Node.js 24">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs" alt="Next.js 16">
   <img src="https://img.shields.io/badge/Socket.io-realtime-010101?logo=socketdotio" alt="Socket.io">
@@ -80,7 +80,7 @@ Play Coup with 2–6 players from any device, with no app install and no account
 
 ## Requirements
 
-- Node.js 20.19+ (or 22.12+) to satisfy the current Vite/Vitest toolchain
+- Node.js 24, the version CI and production run
 
 ## Getting Started
 
@@ -312,7 +312,7 @@ This project requires persistent WebSocket connections. Vercel will not work. Us
 
 Set the build command to `npm run build` and the start command to `npm start`. The `PORT` environment variable is read automatically.
 
-**Optional:** set `DATABASE_URL` (Postgres) to store every finished game, anonymized, and enable `GET /api/stats` with aggregate counts. Without it the server runs exactly the same and the endpoint returns 404. Usage events are also written to the log as one `[metric] {json}` line each (room created/closed, game started/finished/abandoned, bot replacements), with no names, IPs or room codes.
+**Optional:** set `DATABASE_URL` (Postgres) to store every finished game, anonymized, and enable `GET /api/stats` with aggregate counts. Without it the server runs exactly the same and the endpoint returns 404. Usage events are also written to the log as one `[metric] {json}` line each (room created/closed, game started/finished/abandoned, bot replacements), with no names, IPs or room codes. Games also carry how many human seats play in each language (`locales`), as counts only.
 
 **In-game feedback.** Players can send a bug report or idea from Settings or the game over screen, with no account. Each note is written to the log as one `[feedback] {json}` line (the text plus coarse context: screen, phone/tablet/desktop, browser and OS family, the room's random metric id, game id, turn, mode, seat counts, commit). It never carries names, IPs, socket ids or room codes. With `DATABASE_URL` set, notes are also stored in the `coup_feedback` table. To read them, newest first:
 
