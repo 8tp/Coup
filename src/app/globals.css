@@ -283,6 +283,12 @@
     --display-tracking: 0;
   }
 
+  :root:lang(fa) {
+    --font-display: var(--font-display-persian), var(--font-display-latin), var(--font-display-latin-ext), 'Vazirmatn', 'Tahoma', system-ui, sans-serif;
+    --font-body: system-ui, -apple-system, 'Vazirmatn', 'Tahoma', sans-serif;
+    --display-tracking: 0;
+  }
+
   :root:lang(zh) {
     --font-display: var(--font-display-latin), 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'Source Han Sans SC', system-ui, sans-serif;
     --font-body: system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
@@ -297,13 +303,15 @@
 
   :root:lang(ar) body,
   :root:lang(zh) body,
-  :root:lang(hi) body {
+  :root:lang(hi) body,
+  :root:lang(fa) body {
     font-family: var(--font-body);
   }
 
   :root:lang(ar) :is(*, *::before, *::after),
   :root:lang(zh) :is(*, *::before, *::after),
-  :root:lang(hi) :is(*, *::before, *::after) {
+  :root:lang(hi) :is(*, *::before, *::after),
+  :root:lang(fa) :is(*, *::before, *::after) {
     letter-spacing: 0 !important;
     text-transform: none !important;
   }

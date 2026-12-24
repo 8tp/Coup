@@ -15,6 +15,7 @@ export const CATALOG_LOADERS: Partial<Record<Locale, () => Promise<{ default: Tr
   'pt-BR': () => import('./messages/pt-BR'),
   es: () => import('./messages/es'),
   ar: () => import('./messages/ar'),
+  fa: () => import('./messages/fa'),
   'zh-Hans': () => import('./messages/zh-Hans'),
   vi: () => import('./messages/vi'),
 };
