@@ -27,6 +27,14 @@ const settings = {
   tableHints: 'Table hints',
   // One line under the switch: what it turns on.
   tableHintsHelp: 'Marks honest claims and bluffs, explains why you lost a card, and shows the latest event on phones.',
+
+  // ── Resource packs ──
+  resourcePacks: 'Resource packs',
+  resourcePacksHelp: 'Packs override card art, backgrounds, SFX and music. Higher in the list wins.',
+  removePack: 'Remove pack',
+  addPack: 'Add pack (.zip)',
+  packLoaded: 'loaded',
+  packLoading: 'loading',
 } satisfies Record<string, string>;
 
 export default settings;

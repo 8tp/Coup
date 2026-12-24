@@ -1,14 +1,20 @@
 'use client';
 
 import { useRef, type CSSProperties } from 'react';
+import { useLayoutEffect as useEffect, useState } from 'react';
 import { useIsomorphicLayoutEffect } from '../../anim/useFlight';
 import { Character } from '@/shared/types';
+import { useResourcePackStore } from '../../stores/resourcePackStore';
 import {
   CARD_ART_DIMENSIONS,
   CARD_BACK_ART,
   CARD_BACK_FOCUS_ART,
   CHARACTER_CARD_ART,
   CHARACTER_CARD_FOCUS_ART,
+  DEFAULT_CARD_BACK_ART,
+  DEFAULT_CARD_BACK_FOCUS_ART,
+  DEFAULT_CHARACTER_CARD_ART,
+  DEFAULT_CHARACTER_CARD_FOCUS_ART,
 } from '../../utils/assets';
 import { CHARACTER_GLYPHS } from '../icons';
 import { characterGlyphVars } from '../../utils/characterPalette';
@@ -52,8 +58,20 @@ interface CardArtworkProps {
 }
 
 export function CardArtwork({ character, className = '', variant = 'full', priority = false }: CardArtworkProps) {
-  const src = variant === 'focus' ? CHARACTER_CARD_FOCUS_ART[character] : CHARACTER_CARD_ART[character];
-
+  // Subscribe to resource pack state so the component re-renders when packs change.
+  const active = useResourcePackStore(s => s.active);
+  const order = useResourcePackStore(s => s.order);
+  const revision = useResourcePackStore(s => s.revision);
+  // Defer pack-resolved URL to client to avoid hydration mismatch.
+  const [src, setSrc] = useState(
+    active && order.length > 0 ? '' : (variant === 'focus'
+      ? DEFAULT_CHARACTER_CARD_FOCUS_ART[character]
+      : DEFAULT_CHARACTER_CARD_ART[character]),
+  );
+  useEffect(() => {
+    setSrc(variant === 'focus' ? CHARACTER_CARD_FOCUS_ART(character) : CHARACTER_CARD_ART(character));
+  }, [character, variant, active, order, revision]);
+  if (!src) return null;
   return (
     <img
       src={src}
@@ -63,6 +81,7 @@ export function CardArtwork({ character, className = '', variant = 'full', prior
       loading={priority ? 'eager' : 'lazy'}
       decoding="async"
       fetchPriority={priority ? 'high' : 'auto'}
+      style={{ imageRendering: 'auto' }}
       className={`absolute inset-0 h-full w-full object-cover ${className}`}
       draggable={false}
     />
@@ -76,8 +95,16 @@ interface CardBackArtworkProps {
 }
 
 export function CardBackArtwork({ className = '', variant = 'full', priority = false }: CardBackArtworkProps) {
-  const src = variant === 'focus' ? CARD_BACK_FOCUS_ART : CARD_BACK_ART;
-
+  // Subscribe to resource pack state so the component re-renders when packs change.
+  const active = useResourcePackStore(s => s.active);
+  const order = useResourcePackStore(s => s.order);
+  const revision = useResourcePackStore(s => s.revision);
+  // Defer pack-resolved URL to client to avoid hydration mismatch.
+  const [src, setSrc] = useState(active && order.length > 0 ? '' : (variant === 'focus' ? DEFAULT_CARD_BACK_FOCUS_ART : DEFAULT_CARD_BACK_ART));
+  useEffect(() => {
+    setSrc(variant === 'focus' ? CARD_BACK_FOCUS_ART() : CARD_BACK_ART());
+  }, [variant, active, order, revision]);
+  if (!src) return null;
   return (
     <img
       src={src}
@@ -87,6 +114,7 @@ export function CardBackArtwork({ className = '', variant = 'full', priority = f
       loading={priority ? 'eager' : 'lazy'}
       decoding="async"
       fetchPriority={priority ? 'high' : 'auto'}
+      style={{ imageRendering: 'auto' }}
       className={`absolute inset-0 h-full w-full object-cover ${className}`}
       draggable={false}
     />

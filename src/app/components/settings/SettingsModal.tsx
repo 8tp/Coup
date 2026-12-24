@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Modal } from '../ui/Modal';
 import { useGameStore } from '../../stores/gameStore';
 import { useSettingsStore, TextSize } from '../../stores/settingsStore';
+import { useResourcePackStore } from '../../stores/resourcePackStore';
 import { haptic } from '../../utils/haptic';
 import { GameMode } from '@/shared/types';
 import { LOCALES, type Locale } from '@/shared/i18n/locales';
@@ -98,8 +99,18 @@ export function SettingsModal({ open, onClose, onOpenTutorial, onPracticeBot, pr
   const tableHintsEnabled = useSettingsStore(s => s.tableHintsEnabled);
   const setTableHintsEnabled = useSettingsStore(s => s.setTableHintsEnabled);
 
+  const packs = useResourcePackStore(s => s.packs);
+  const order = useResourcePackStore(s => s.order);
+  const active = useResourcePackStore(s => s.active);
+  const setActive = useResourcePackStore(s => s.setActive);
+  const addPack = useResourcePackStore(s => s.addPack);
+  const reorder = useResourcePackStore(s => s.reorder);
+  const setLoaded = useResourcePackStore(s => s.setLoaded);
+
   const [isTouchDevice, setIsTouchDevice] = useState(false);
   const [view, setView] = useState<'settings' | 'feedback'>('settings');
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [importError, setImportError] = useState<string | null>(null);
 
   useEffect(() => {
     setIsTouchDevice(window.matchMedia('(pointer: coarse)').matches);
@@ -223,6 +234,104 @@ export function SettingsModal({ open, onClose, onOpenTutorial, onPracticeBot, pr
 
         {/* Language */}
         <LanguagePicker />
+
+        {/* Resource Packs */}
+        <div className="border-t border-coup-line/70 pt-4">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-semibold text-coup-ink">{t('settings.resourcePacks')}</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={active}
+              className={`menu-switch ${active ? 'is-on' : ''}`}
+              onClick={() => { haptic(); setActive(!active); }}
+            >
+              <span className={`switch-track ${active ? 'is-on' : ''}`} aria-hidden="true"><span /></span>
+            </button>
+          </div>
+          <span className="block text-xs text-coup-ink-mute mb-2">{t('settings.resourcePacksHelp')}</span>
+          <div className="space-y-2">
+              {order.map((packId, idx) => {
+                const pack = packs.find(p => p.id === packId);
+                if (!pack) return null;
+                return (
+                  <div
+                    key={packId}
+                    className="flex items-center gap-2 bg-coup-card/30 rounded p-2 border border-coup-line/50"
+                  >
+                    <button
+                      type="button"
+                      className="text-coup-ink-mute hover:text-coup-accent"
+                      onClick={() => {
+                        haptic();
+                        void import('../../lib/resourcePackLoader')
+                          .then(({ unregisterPack }) => unregisterPack(packId))
+                          .catch((err) => setImportError(err instanceof Error ? err.message : 'حذف پک با خطا روبرو شد'));
+                      }}
+                      title={t('settings.removePack')}
+                    >
+                      ×
+                    </button>
+                    <span className="text-sm text-coup-ink truncate" title={pack.name}>
+                      {pack.name} ({pack.version})
+                    </span>
+                    <span className="ml-auto text-[10px] text-coup-ink-mute uppercase tracking-wider">
+                      {idx + 1}
+                    </span>
+                    {pack.loaded ? (
+                      <span className="text-[10px] text-coup-accent ml-1 uppercase tracking-wider">
+                        {t('settings.packLoaded')}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-coup-ink-mute ml-1 uppercase tracking-wider animate-pulse">
+                        {t('settings.packLoading')}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+              <button
+                type="button"
+                className="btn-secondary w-full text-sm"
+                onClick={() => { haptic(); fileInput.current?.click(); }}
+              >
+                {t('settings.addPack')}
+              </button>
+              <input
+                ref={fileInput}
+                type="file"
+                accept=".zip"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const url = URL.createObjectURL(file);
+                  const id = file.name.replace(/\.zip$/i, '');
+                  haptic();
+                  setImportError(null);
+                  void (async () => {
+                    try {
+                      const { registerPack } = await import('../../lib/resourcePackLoader');
+                      const ok = await registerPack(id, file.name.replace(/\.zip$/i, ''), '1.0.0', url, true);
+                      if (!ok) {
+                        setImportError('یک پک با همین شناسه قبلاً اضافه شده است');
+                        return;
+                      }
+                      setActive(true);
+                      setLoaded(id, true);
+                    } catch (err) {
+                      setImportError(err instanceof Error ? err.message : 'وارد کردن پک با خطا روبرو شد');
+                      console.error('Resource pack import failed:', err);
+                    }
+                  })();
+                  e.target.value = '';
+                }}
+              />
+              {importError && (
+                <span className="text-xs text-coup-destructive mt-1 block">{importError}</span>
+              )}
+            </div>
+          </div>
 
         {/* Text Size */}
         <div>

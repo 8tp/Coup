@@ -1,0 +1,239 @@
+import JSZip from 'jszip';
+
+import { useResourcePackStore } from '../stores/resourcePackStore';
+import { loadPackOverrides, removePackOverrides } from './assetResolver';
+
+const DB_NAME = 'coup_resource_packs';
+const DB_VERSION = 1;
+const STORE_NAME = 'packs';
+
+let dbPromise: Promise<IDBDatabase> | null = null;
+
+function openDB(): Promise<IDBDatabase> {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore(STORE_NAME, { keyPath: 'id' });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbPromise;
+}
+
+export interface PackManifest {
+  id: string;
+  name: string;
+  version: string;
+  assets: Record<string, string>;
+}
+
+export interface PackEntry {
+  key: string;
+  blob: Blob;
+}
+
+/** Load a directory-based pack: fetch manifest.json, then each entry file. */
+export async function loadDirectoryPack(
+  source: string,
+): Promise<{ manifest: PackManifest; entries: PackEntry[] }> {
+  const base = source.endsWith('/') ? source : source + '/';
+  let manifest: PackManifest;
+  try {
+    const res = await fetch(base + 'manifest.json');
+    if (!res.ok) throw new Error(`Manifest not found: ${res.status}`);
+    manifest = (await res.json()) as PackManifest;
+  } catch (err) {
+    throw new Error(`Failed to load directory pack manifest: ${err instanceof Error ? err.message : String(err)}`);
+  }
+
+  const entries: PackEntry[] = [];
+  for (const [key, relPath] of Object.entries(manifest.assets)) {
+    try {
+      const res = await fetch(base + relPath);
+      if (!res.ok) continue;
+      const blob = await res.blob();
+      entries.push({ key, blob });
+    } catch {
+      // Skip entries that fail to fetch.
+    }
+  }
+
+  return { manifest, entries };
+}
+
+/** Load a .zip pack: fetch the zip, parse with JSZip, extract manifest + entries. */
+export async function loadZipPack(zipUrl: string): Promise<{ manifest: PackManifest; entries: PackEntry[] }> {
+  let zipData: ArrayBuffer;
+  try {
+    const res = await fetch(zipUrl);
+    if (!res.ok) throw new Error(`Zip fetch failed: ${res.status}`);
+    zipData = await res.arrayBuffer();
+  } catch (err) {
+    throw new Error(`Failed to fetch zip: ${err instanceof Error ? err.message : String(err)}`);
+  }
+
+  let zip: JSZip;
+  try {
+    zip = await JSZip.loadAsync(zipData);
+  } catch (err) {
+    throw new Error(`Failed to parse zip: ${err instanceof Error ? err.message : String(err)}`);
+  }
+
+  let manifest: PackManifest;
+  try {
+    const manifestFile = zip.file('manifest.json');
+    if (!manifestFile) throw new Error('manifest.json not found in zip');
+    const text = await manifestFile.async('text');
+    manifest = JSON.parse(text) as PackManifest;
+  } catch (err) {
+    throw new Error(`Failed to read manifest: ${err instanceof Error ? err.message : String(err)}`);
+  }
+
+  const entries: PackEntry[] = [];
+  for (const [key, relPath] of Object.entries(manifest.assets)) {
+    const file = zip.file(relPath);
+    if (!file) continue;
+    try {
+      const blob = await file.async('blob');
+      entries.push({ key, blob });
+    } catch {
+      // Skip entries that fail to extract.
+    }
+  }
+
+  return { manifest, entries };
+}
+
+/** Write a pack's manifest + entries to IndexedDB. */
+export async function savePackToIndexedDB(
+  id: string,
+  manifest: PackManifest,
+  entries: PackEntry[],
+): Promise<void> {
+  const db = await openDB();
+  const tx = db.transaction(STORE_NAME, 'readwrite');
+  const store = tx.objectStore(STORE_NAME);
+
+  const existing = await new Promise<IDBValidKey | undefined>((resolve) => {
+    const req = store.get(id);
+    req.onsuccess = () => resolve(req.result ? req.result.id : undefined);
+    req.onerror = () => resolve(undefined);
+  });
+
+  const entryMap: Record<string, Blob> = {};
+  for (const e of entries) entryMap[e.key] = e.blob;
+
+  if (existing) {
+    // Update existing entry instead of skipping.
+    await new Promise<void>((resolve, reject) => {
+      const req = store.put({ id, name: manifest.name, version: manifest.version, entries: entryMap });
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  } else {
+    await new Promise<void>((resolve, reject) => {
+      const req = store.add({ id, name: manifest.name, version: manifest.version, entries: entryMap });
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  }
+}
+
+/** Read a pack's entries from IndexedDB. */
+export async function readPackFromIndexedDB(id: string): Promise<Map<string, Blob> | null> {
+  const db = await openDB();
+  const tx = db.transaction(STORE_NAME, 'readonly');
+  const store = tx.objectStore(STORE_NAME);
+
+  const result = await new Promise<any>((resolve, reject) => {
+    const req = store.get(id);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  if (!result) return null;
+
+  const entries = new Map<string, Blob>();
+  const storedEntries = result.entries;
+  if (storedEntries instanceof Map) {
+    for (const [key, blob] of storedEntries.entries()) {
+      entries.set(key, blob as Blob);
+    }
+  } else if (storedEntries && typeof storedEntries === 'object') {
+    const record = storedEntries as Record<string, Blob>;
+    for (const [key, blob] of Object.entries(record)) {
+      entries.set(key, blob);
+    }
+  }
+  return entries;
+}
+
+/** List all pack IDs stored in IndexedDB. */
+export async function listStoredPacks(): Promise<string[]> {
+  const db = await openDB();
+  const tx = db.transaction(STORE_NAME, 'readonly');
+  const store = tx.objectStore(STORE_NAME);
+
+  const keys = await new Promise<IDBValidKey[]>((resolve, reject) => {
+    const req = store.getAllKeys();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return keys.filter((k): k is string => typeof k === 'string');
+}
+
+/** Create an object URL from a blob entry for use as an asset URL. */
+export function blobUrlFor(entry: Blob): string {
+  return URL.createObjectURL(entry);
+}
+
+/** Revoke a previously created blob URL. */
+export function revokeBlobUrl(url: string): void {
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * Load any pack (directory or .zip) into IndexedDB and register it in the store.
+ * `source` is a directory path ending without trailing slash, or a .zip URL.
+ * `isZip` tells the loader whether to parse source as a zip archive or a directory.
+ */
+export async function registerPack(
+  id: string,
+  name: string,
+  version: string,
+  source: string,
+  isZip: boolean,
+): Promise<boolean> {
+  const store = useResourcePackStore.getState();
+  if (store.packs.some((p) => p.id === id)) return false;
+
+  let result: { manifest: PackManifest; entries: PackEntry[] };
+  if (isZip) {
+    result = await loadZipPack(source);
+  } else {
+    result = await loadDirectoryPack(source);
+  }
+
+  await savePackToIndexedDB(id, result.manifest, result.entries);
+
+  store.addPack({ id, name, version, source, isZip });
+  await loadPackOverrides(id);
+  return true;
+}
+
+/** Remove a pack from IndexedDB and the store, revoking any blob URLs. */
+export async function unregisterPack(id: string): Promise<void> {
+  const db = await openDB();
+  const tx = db.transaction(STORE_NAME, 'readwrite');
+  const store = tx.objectStore(STORE_NAME);
+
+  await new Promise<void>((resolve, reject) => {
+    const req = store.delete(id);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+
+  removePackOverrides(id);
+  useResourcePackStore.getState().removePack(id);
+}
