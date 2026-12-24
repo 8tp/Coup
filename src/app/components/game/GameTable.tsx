@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ActionType, ChallengeRevealEvent, Character, ChatMessage, ClientGameState, ClientInfluence, ClientPlayerState, Faction, GameMode, TargetingPublication, TurnPhase } from '@/shared/types';
 import { PlayerSeat } from './PlayerSeat';
 import { CardFace, FLIGHT_VARS_RESET, type EnterFrom } from './CardFace';
@@ -63,7 +63,9 @@ import {
 import fx from '../../fx';
 import { getSoundEngine } from '../../audio/SoundEngine';
 import { useGameStore } from '../../stores/gameStore';
+import { useResourcePackStore } from '../../stores/resourcePackStore';
 import { useSettingsStore } from '../../stores/settingsStore';
+import { TABLE_BACKGROUND_ART } from '../../utils/assets';
 import { characterCardVars } from '../../utils/characterPalette';
 import { haptic } from '../../utils/haptic';
 import { canBlockDuringChallenge } from '../../utils/blockOptions';
@@ -770,6 +772,14 @@ export function GameTable({ gameState, chatMessages, onSendChat, onSendReaction,
   const targeting = useGameStore(s => s.targeting);
   const [showRules, setShowRules] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const active = useResourcePackStore(s => s.active);
+  const order = useResourcePackStore(s => s.order);
+  const revision = useResourcePackStore(s => s.revision);
+  // Defer pack-resolved table background to client to avoid hydration mismatch.
+  const [tableBgUrl, setTableBgUrl] = useState('');
+  useLayoutEffect(() => {
+    setTableBgUrl(TABLE_BACKGROUND_ART());
+  }, [active, order, revision]);
   const [logOpen, setLogOpen] = useState(false);
   /* Chat read while the drawer was last open. Anything newer is unread and
      badges the drawer button — the drawer replaced an always-visible tab. */
@@ -1059,8 +1069,12 @@ export function GameTable({ gameState, chatMessages, onSendChat, onSendReaction,
 
   return (
     <div
-      className={`court-root ${showLatest ? 'has-latest' : ''}`}
-      style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))', paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
+      className={`court-root ${showLatest ? 'has-latest' : ''} ${tableBgUrl ? 'has-table-bg' : ''}`}
+      style={{
+        paddingTop: 'max(0.5rem, env(safe-area-inset-top))',
+        paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
+        ...(tableBgUrl ? { backgroundImage: `url(${tableBgUrl})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' } : {}),
+      }}
     >
       <header className="court-header">
         <div className="court-header-info">

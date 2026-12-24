@@ -27,6 +27,14 @@ const settings = {
   tableHints: 'نکات میز',
   // One line under the switch: what it turns on.
   tableHintsHelp: 'ادعاهای صادق و بلوف را علامت‌گذاری می‌کند، دلیل از دست دادن کارت را توضیح می‌دهد و آخرین رخداد را روی تلفن نمایش می‌دهد.',
+
+  // ── Resource packs ──
+  resourcePacks: 'بسته‌های منبع',
+  resourcePacksHelp: 'بسته‌ها عکس کارت، پس‌زمینه‌ها، صداها و موسیقی را override می‌کنند. بالاتر در لیست اولویت دارد.',
+  removePack: 'حذف بسته',
+  addPack: 'افزودن بسته (.zip)',
+  packLoaded: 'بارگذاری شده',
+  packLoading: 'در حال بارگذاری',
 } satisfies Record<string, string>;
 
 export default settings;

@@ -14,6 +14,8 @@
  * Everything is a silent no-op when the context is null or not running.
  * ────────────────────────────────────────────────────────────────────────── */
 
+import { registerDefault, resolveAsset } from '@/app/lib/assetResolver';
+
 export type SoundId =
   | 'yourTurn'
   | 'actionDeclared'
@@ -303,6 +305,46 @@ const HERO_CLIPS: Partial<Record<SoundId, readonly HeroClip[]>> = {
   reaction: [{ url: `${SFX}reaction.mp3`, gain: 0.303 }],
   chatMessage: [{ url: `${SFX}chatMessage.mp3`, gain: 0.46 }],
 };
+
+/** Register every audio URL as a resolver default so packs can override them. */
+function registerAudioDefaults(): void {
+  registerDefault('audio.sfx.gameOverWin', '/audio/court-crowned.mp3');
+  registerDefault('audio.sfx.gameOverLose', '/audio/plot-unraveled.mp3');
+  for (const [id, clips] of Object.entries(HERO_CLIPS)) {
+    clips?.forEach((clip, i) => {
+      const key = clips.length > 1 ? `audio.sfx.${id}.${i}` : `audio.sfx.${id}`;
+      registerDefault(key, clip.url);
+    });
+  }
+  for (const [state, pieces] of Object.entries(MUSIC_POOLS)) {
+    pieces.forEach((piece, i) => {
+      registerDefault(`audio.music.${state}.${i}`, piece.url);
+    });
+  }
+}
+
+registerAudioDefaults();
+
+/** Reverse map: audio URL → logical key, for resolving pack overrides at fetch time. */
+const urlToLogicalKey = new Map<string, string>();
+for (const [id, clips] of Object.entries(HERO_CLIPS)) {
+  clips?.forEach((clip, i) => {
+    const key = clips.length > 1 ? `audio.sfx.${id}.${i}` : `audio.sfx.${id}`;
+    urlToLogicalKey.set(clip.url, key);
+  });
+}
+urlToLogicalKey.set('/audio/court-crowned.mp3', 'audio.sfx.gameOverWin');
+urlToLogicalKey.set('/audio/plot-unraveled.mp3', 'audio.sfx.gameOverLose');
+for (const [state, pieces] of Object.entries(MUSIC_POOLS)) {
+  pieces.forEach((piece, i) => {
+    urlToLogicalKey.set(piece.url, `audio.music.${state}.${i}`);
+  });
+}
+
+function resolveAudioUrl(url: string): string {
+  const key = urlToLogicalKey.get(url);
+  return key ? resolveAsset(key) : url;
+}
 
 /* ── pure DSP helpers ─────────────────────────────────────────────────────── */
 
@@ -1822,27 +1864,28 @@ class SoundEngine {
 
   /** Fetch + decode one piece (32kHz — MUSIC_DECODE_RATE), and evict the unused. */
   private loadPiece(ctx: BaseAudioContext, url: string): Promise<AudioBuffer> {
-    const cached = this.musicBuffers.get(url);
+    const resolvedUrl = resolveAudioUrl(url);
+    const cached = this.musicBuffers.get(resolvedUrl);
     if (cached) return Promise.resolve(cached);
-    const pending = this.musicBufferPromises.get(url);
+    const pending = this.musicBufferPromises.get(resolvedUrl);
     if (pending) return pending;
-    const promise = fetch(url)
+    const promise = fetch(resolvedUrl)
       .then((response) => {
         if (!response.ok) throw new Error(`Music request failed: ${response.status}`);
         return response.arrayBuffer();
       })
       .then(audio => this.musicDecodeCtx(ctx).decodeAudioData(audio))
       .then((buffer) => {
-        this.musicBufferPromises.delete(url);
-        this.musicBuffers.set(url, buffer);
-        this.evictMusic(url);
+        this.musicBufferPromises.delete(resolvedUrl);
+        this.musicBuffers.set(resolvedUrl, buffer);
+        this.evictMusic(resolvedUrl);
         return buffer;
       })
       .catch((error: unknown) => {
-        this.musicBufferPromises.delete(url);
+        this.musicBufferPromises.delete(resolvedUrl);
         throw error;
       });
-    this.musicBufferPromises.set(url, promise);
+    this.musicBufferPromises.set(resolvedUrl, promise);
     return promise;
   }
 
@@ -2055,27 +2098,28 @@ class SoundEngine {
   }
 
   private loadClip(ctx: BaseAudioContext, url: string): Promise<AudioBuffer> {
-    const buffer = this.clipBuffers.get(url);
+    const resolvedUrl = resolveAudioUrl(url);
+    const buffer = this.clipBuffers.get(resolvedUrl);
     if (buffer) return Promise.resolve(buffer);
 
-    const existing = this.clipBufferPromises.get(url);
+    const existing = this.clipBufferPromises.get(resolvedUrl);
     if (existing) return existing;
 
-    const promise = fetch(url)
+    const promise = fetch(resolvedUrl)
       .then((response) => {
         if (!response.ok) throw new Error(`Audio clip request failed: ${response.status}`);
         return response.arrayBuffer();
       })
       .then(audio => ctx.decodeAudioData(audio))
       .then((decoded) => {
-        this.clipBuffers.set(url, decoded);
+        this.clipBuffers.set(resolvedUrl, decoded);
         return decoded;
       })
       .catch((error: unknown) => {
-        this.clipBufferPromises.delete(url);
+        this.clipBufferPromises.delete(resolvedUrl);
         throw error;
       });
-    this.clipBufferPromises.set(url, promise);
+    this.clipBufferPromises.set(resolvedUrl, promise);
     return promise;
   }
 
@@ -2251,7 +2295,8 @@ class SoundEngine {
     const clips = HERO_CLIPS[id];
     if (clips) {
       const clip = clips[this.pickVariant(id, clips.length, g.rng)];
-      const buffer = this.clipBuffers.get(clip.url);
+      const resolvedUrl = resolveAudioUrl(clip.url);
+      const buffer = this.clipBuffers.get(resolvedUrl);
       if (buffer) {
         this.heroClipVoices += 1;
         startVoice(g, id, t0, o, { buffer, gain: clip.gain });

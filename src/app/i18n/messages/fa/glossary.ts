@@ -1,11 +1,11 @@
 import type { ActionType, Character, Faction, GameMode, TurnPhase } from '@/shared/types';
 
 const glossary = {
-  'character.Duke': 'دوک',
+  'character.Duke': 'بزرگ زاده',
   'character.Assassin': 'آدمکش',
-  'character.Captain': 'کاپیتان',
+  'character.Captain': 'فرمانده',
   'character.Ambassador': 'سفیر',
-  'character.Contessa': 'کنتس',
+  'character.Contessa': 'شاه دخت',
   'character.Inquisitor': 'بازپرس',
 
   'action.Income': 'درآمد',

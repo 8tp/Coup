@@ -283,10 +283,30 @@
     --display-tracking: 0;
   }
 
-  :root:lang(fa) {
-    --font-display: var(--font-display-persian), var(--font-display-latin), var(--font-display-latin-ext), 'Vazirmatn', 'Tahoma', system-ui, sans-serif;
-    --font-body: system-ui, -apple-system, 'Vazirmatn', 'Tahoma', sans-serif;
+  :lang(fa) {
+    --font-display: 'Vazirmatn', var(--font-display-persian), var(--font-display-latin), var(--font-display-latin-ext), 'Tahoma', system-ui, sans-serif;
+    --font-body: 'Vazirmatn', 'Tahoma', system-ui, -apple-system, sans-serif;
     --display-tracking: 0;
+  }
+
+  :lang(fa) {
+    font-family: var(--font-body);
+  }
+
+  :lang(fa) * {
+    font-family: inherit !important;
+  }
+
+  :lang(fa) .font-display,
+  :lang(fa) [class*="font-display"] {
+    font-family: var(--font-display);
+  }
+
+  /* Prevent pixelation on card images from resource packs */
+  .card-face img,
+  .card-artwork img {
+    image-rendering: auto;
+    image-rendering: -webkit-optimize-contrast;
   }
 
   :root:lang(zh) {
@@ -3247,6 +3267,19 @@
     box-shadow:
       inset 0 10px 24px rgba(0, 0, 0, 0.55),
       inset 0 -2px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  /* When a resource pack provides a table background, hide the oval table. */
+  .court-root.has-table-bg .court-table {
+    background: transparent;
+    box-shadow: none;
+  }
+  .court-root.has-table-bg .court-table::before {
+    display: none;
+  }
+  .court-root.has-table-bg .court-felt {
+    background: transparent;
+    box-shadow: none;
   }
 
   /* Deck and treasury lie on the felt either side of the middle. */

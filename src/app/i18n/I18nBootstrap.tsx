@@ -7,6 +7,8 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from './react';
 import { activateLocale, LANDING_LOCALES, landingPathFor, resolvePreferredLocale, setLandingSession } from './runtime';
+import { registerAssetDefaults } from '../utils/assets';
+import { loadAllPackOverrides } from '../lib/assetResolver';
 
 /**
  * Mounted once in the root layout. Renders nothing.
@@ -30,6 +32,13 @@ export function I18nBootstrap() {
   const router = useRouter();
   const started = useRef(false);
   const t = useT();
+
+  // Register default asset URLs with the resource-pack resolver so packs can override them.
+  registerAssetDefaults();
+  // Load pack entries from IndexedDB into the resolver's in-memory cache.
+  useEffect(() => {
+    void loadAllPackOverrides();
+  }, []);
 
   // The tab title in the reader's language on `/`, the lobby and the other
   // app routes, which all carry the English landing page's metadata. A
