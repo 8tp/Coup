@@ -96,11 +96,25 @@ export async function loadZipPack(zipUrl: string, file?: File | Blob): Promise<{
   }
 
   const entries: PackEntry[] = [];
+  const mimeMap: Record<string, string> = {
+    '.webp': 'image/webp',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.gif': 'image/gif',
+    '.svg': 'image/svg+xml',
+    '.mp3': 'audio/mpeg',
+    '.ogg': 'audio/ogg',
+    '.wav': 'audio/wav',
+  };
   for (const [key, relPath] of Object.entries(manifest.assets)) {
     const file = zip.file(relPath);
     if (!file) continue;
     try {
-      const blob = await file.async('blob');
+      const data = await file.async('uint8array');
+      const ext = relPath.slice(relPath.lastIndexOf('.')).toLowerCase();
+      const mime = mimeMap[ext] || 'application/octet-stream';
+      const blob = new Blob([new Uint8Array(data)], { type: mime });
       entries.push({ key, blob });
     } catch {
       // Skip entries that fail to extract.
