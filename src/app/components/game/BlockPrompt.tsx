@@ -144,7 +144,7 @@ export function BlockPrompt({ gameState }: BlockPromptProps) {
 
   return (
     <div className={wrapperClass}>
-      <p className={`prompt-claim text-center font-bold text-lg mb-1 ${isAssassination ? 'text-red-300' : 'text-white'}`}>
+      <p className={`prompt-claim text-center font-bold text-lg mb-1 ${isAssassination ? 'text-red-300' : 'text-coup-ink'}`}>
         {headline}
       </p>
       <p className="prompt-hint text-center text-gray-400 text-xs mb-2">

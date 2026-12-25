@@ -444,7 +444,7 @@ export function ActionBar({ gameState }: ActionBarProps) {
       return (
         <div className="prompt-action">
           <Timer expiresAt={gameState.timerExpiry} />
-          <p className="text-center text-white font-bold mb-3">{t('game.chooseConvert')}</p>
+          <p className="text-center text-coup-ink font-bold mb-3">{t('game.chooseConvert')}</p>
           <div className="flex flex-col gap-2">
             <RefusalHost
               active={shaking && refusal?.id === 'convert:self'}
@@ -505,7 +505,7 @@ export function ActionBar({ gameState }: ActionBarProps) {
     return (
       <div className="prompt-action">
         <Timer expiresAt={gameState.timerExpiry} />
-        <p className="text-center text-white font-bold mb-3">
+        <p className="text-center text-coup-ink font-bold mb-3">
           {t('game.chooseTarget', { action: selectingTarget })}
         </p>
         <div className="flex flex-col gap-2">
@@ -572,7 +572,7 @@ export function ActionBar({ gameState }: ActionBarProps) {
                 onClick={() => chooseTarget(player.id)}
               >
                 <span className="block">{t.rich('game.coupTarget', { name: playerName(player.name) })}</span>
-                {!eligible && reasonLine(reason, 'text-gray-200')}
+                {!eligible && reasonLine(reason, 'text-coup-ink-mute')}
               </button>
             </RefusalHost>
           ))}

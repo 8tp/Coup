@@ -518,7 +518,7 @@ export function ChallengeRevealOverlay() {
         <div className="text-center mt-2">
           {phase === 'arrive' && (
             <>
-              <p className="text-white text-lg font-bold">
+              <p className="text-coup-ink text-lg font-bold">
                 {inverseClaim && wasGenuine
                   ? t.rich('prompts.reveal.showsAllNo', { name: playerName(challengedName), character: characterName(t, Character.Duke), c: accent })
                   : inverseClaim

@@ -71,7 +71,7 @@ export function BlockChallengePrompt({ gameState }: BlockChallengePromptProps) {
   // All other alive players can challenge or accept the block
   return (
     <div className="prompt-action">
-      <p className="prompt-claim text-center text-white font-bold mb-1">
+      <p className="prompt-claim text-center text-coup-ink font-bold mb-1">
         {pendingAction
           ? t.rich('prompts.blockClaim', { ...claimParams, action: actionName(t, pendingAction.type) })
           : t.rich('prompts.blockClaimPlain', claimParams)}

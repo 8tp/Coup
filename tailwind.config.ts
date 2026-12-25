@@ -11,37 +11,41 @@ const config: Config = {
         // The hex values here are the source of truth; `globals.css :root`
         // mirrors them as `--ground`/`--ink`/... for plain CSS. Keep in sync.
         coup: {
-          // --- §2.1 Ground and structure -------------------------------------
-          // Existing names, kept: other components depend on them today.
-          bg: '#090d0e',        // --ground      body, deepest table
-          surface: '#17231f',   // --surface     the felt
-          card: '#22302b',      // --raised      seats, prompts
-          accent: '#d6a12a',    // --brass       your turn, primary slabs, focus ring
-          gold: '#f2c744',      // --brass-lit   coin figures and treasury only
+          // --- NEO-BRUTALISM (branch newdesign) -----------------------------------
+          // Bold outlines, hard offset shadows, saturated fills. Existing names
+          // kept: other components depend on them today.
+          bg: 'var(--ground)',        // --ground   page ground
+          surface: 'var(--surface)',   // --surface  panels
+          card: 'var(--raised)',      // --raised   seats, prompts
+          accent: 'var(--brass)',     // --brass    primary accent
+          gold: 'var(--brass-lit)',   // --brass-lit coin figures
 
-          // New §2.1 tokens. `brass`/`brass-lit`/`ground-deep` are the
-          // art-direction names; `accent`/`gold`/`bg` are the legacy aliases
-          // for the same values, so both spellings resolve identically while
-          // call sites migrate.
-          'ground-deep': '#05090a', // wells, the deck recess, inside a deboss
-          line: '#33443e',          // the ONLY hairline value (card trim, deboss highlight)
-          ink: '#f1ebde',           // all primary text — bone, not white
-          'ink-mute': '#9fada6',    // secondary text (replaces text-gray-400/500)
-          brass: '#d6a12a',
-          'brass-lit': '#f2c744',
-          crimson: '#f27366',       // the danger *stripe* colour, and only that
-          oxblood: '#5f141c',       // perimeter enamel, matching the table art
+          // Same values under the art-direction names.
+          'ground-deep': 'var(--ground-deep)', // recesses, wells
+          line: 'var(--outline)',          // outline color (black in dark mode)
+          ink: 'var(--ink)',            // primary text
+          'ink-mute': 'var(--ink-mute)', // secondary text
+          brass: 'var(--brass)',
+          'brass-lit': 'var(--brass-lit)',
+          crimson: 'var(--crimson)',     // danger
+          oxblood: 'var(--oxblood)',     // deep danger shade
+          'nb-blue': '#2d6bff',
+          'nb-pink': '#ff3fa4',
+          'nb-orange': '#ff7a00',
+          'nb-green': '#15b26c',
 
-          // --- §2.2 The six character hues -----------------------------------
-          // Every one is lower saturation than the Tailwind defaults that ship
-          // today; the character is identified by glyph first, hue second.
-          duke: '#b48ad0',        // 276° S34  (was #9b59b6 / purple-500)
-          assassin: '#8d9ba6',    // 206° S15  cold steel; the fix is the glyph
-          captain: '#5fa5d6',     // 205° S56  (was #2980b9 / blue-500)
-          ambassador: '#a9be5e',  //  73° S51  chartreuse, not green
-          contessa: '#e07b90',    // 348° S45  rose-crimson, off pure red vs --crimson
-          inquisitor: '#5ac0c6',  // 183° S55  cyan is reserved to the Inquisitor
+          // --- The six character hues (same in both themes) -------------
+          duke: '#a855f7',
+          assassin: '#64748b',
+          captain: '#2563eb',
+          ambassador: '#6aa800',
+          contessa: '#ec4899',
+          inquisitor: '#06b6d4',
         },
+      },
+      boxShadow: {
+        brutal: '4px 4px 0 #14110d',
+        'brass-sm': '2px 2px 0 #14110d',
       },
       // ART-DIRECTION.md §4 — three type roles, no more.
       // `--font-display` is set on <html> by next/font/local (layout.tsx);

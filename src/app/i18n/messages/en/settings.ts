@@ -35,6 +35,10 @@ const settings = {
   addPack: 'Add pack (.zip)',
   packLoaded: 'loaded',
   packLoading: 'loading',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  packEnabled: 'enabled',
+  packDisabled: 'disabled',
 } satisfies Record<string, string>;
 
 export default settings;

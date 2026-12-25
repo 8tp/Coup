@@ -96,16 +96,18 @@ export function SettingsModal({ open, onClose, onOpenTutorial, onPracticeBot, pr
   const reducedMotionEnabled = useSettingsStore(s => s.reducedMotionEnabled);
   const setReducedMotionEnabled = useSettingsStore(s => s.setReducedMotionEnabled);
 
+    
   const tableHintsEnabled = useSettingsStore(s => s.tableHintsEnabled);
   const setTableHintsEnabled = useSettingsStore(s => s.setTableHintsEnabled);
 
-  const packs = useResourcePackStore(s => s.packs);
-  const order = useResourcePackStore(s => s.order);
-  const active = useResourcePackStore(s => s.active);
-  const setActive = useResourcePackStore(s => s.setActive);
-  const addPack = useResourcePackStore(s => s.addPack);
-  const reorder = useResourcePackStore(s => s.reorder);
-  const setLoaded = useResourcePackStore(s => s.setLoaded);
+const packs = useResourcePackStore(s => s.packs);
+const order = useResourcePackStore(s => s.order);
+const active = useResourcePackStore(s => s.active);
+const setActive = useResourcePackStore(s => s.setActive);
+const addPack = useResourcePackStore(s => s.addPack);
+const reorder = useResourcePackStore(s => s.reorder);
+const setLoaded = useResourcePackStore(s => s.setLoaded);
+const togglePack = useResourcePackStore(s => s.togglePack);
 
   const [isTouchDevice, setIsTouchDevice] = useState(false);
   const [view, setView] = useState<'settings' | 'feedback'>('settings');
@@ -254,11 +256,51 @@ export function SettingsModal({ open, onClose, onOpenTutorial, onPracticeBot, pr
               {order.map((packId, idx) => {
                 const pack = packs.find(p => p.id === packId);
                 if (!pack) return null;
+                const isFirst = idx === 0;
+                const isLast = idx === order.length - 1;
                 return (
                   <div
                     key={packId}
-                    className="flex items-center gap-2 bg-coup-card/30 rounded p-2 border border-coup-line/50"
+                    draggable
+                    onDragStart={(e) => { e.dataTransfer.setData('text/plain', String(idx)); e.dataTransfer.effectAllowed = 'move'; }}
+                    onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const from = Number(e.dataTransfer.getData('text/plain'));
+                      if (isNaN(from) || from === idx) return;
+                      const n = [...order];
+                      const [moved] = n.splice(from, 1);
+                      n.splice(idx, 0, moved);
+                      haptic();
+                      reorder(n);
+                    }}
+                    className="flex items-center gap-2 bg-coup-card/30 rounded p-2 border border-coup-line/50 transition-all duration-200 cursor-move"
                   >
+                    <button
+                      type="button"
+                      className={`text-coup-ink-mute hover:text-coup-accent ${isFirst ? 'opacity-50 cursor-not-allowed' : ''}`}
+                      onClick={() => { if (!isFirst) { haptic(); const n = [...order]; n.splice(idx - 1, 2, n[idx], n[idx - 1]); reorder(n); } }}
+                      title={t('settings.moveUp')}
+                      disabled={isFirst}
+                    >
+                      ▲
+                    </button>
+                    <button
+                      type="button"
+                      className={`text-coup-ink-mute hover:text-coup-accent ${isLast ? 'opacity-50 cursor-not-allowed' : ''}`}
+                      onClick={() => { if (!isLast) { haptic(); const n = [...order]; n.splice(idx, 2, n[idx + 1], n[idx]); reorder(n); } }}
+                      title={t('settings.moveDown')}
+                      disabled={isLast}
+                    >
+                      ▼
+                    </button>
+                    <input
+                      type="checkbox"
+                      checked={pack.enabled}
+                      onChange={() => { haptic(); togglePack(packId); }}
+                      className="w-4 h-4"
+                      aria-label={t('settings.packEnabled')}
+                    />
                     <button
                       type="button"
                       className="text-coup-ink-mute hover:text-coup-accent"
@@ -272,19 +314,19 @@ export function SettingsModal({ open, onClose, onOpenTutorial, onPracticeBot, pr
                     >
                       ×
                     </button>
-                    <span className="text-sm text-coup-ink truncate" title={pack.name}>
-                      {pack.name} ({pack.version})
+                    <span className="text-sm text-coup-ink truncate flex-1" title={pack.name || pack.id}>
+                      {pack.name || pack.id} ({pack.version})
                     </span>
-                    <span className="ml-auto text-[10px] text-coup-ink-mute uppercase tracking-wider">
+                    <span className="text-[10px] text-coup-ink-mute uppercase tracking-wider">
                       {idx + 1}
                     </span>
-                    {pack.loaded ? (
+                    {pack.enabled ? (
                       <span className="text-[10px] text-coup-accent ml-1 uppercase tracking-wider">
-                        {t('settings.packLoaded')}
+                        {t('settings.packEnabled')}
                       </span>
                     ) : (
-                      <span className="text-[10px] text-coup-ink-mute ml-1 uppercase tracking-wider animate-pulse">
-                        {t('settings.packLoading')}
+                      <span className="text-[10px] text-coup-ink-mute ml-1 uppercase tracking-wider">
+                        {t('settings.packDisabled')}
                       </span>
                     )}
                   </div>

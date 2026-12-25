@@ -28,7 +28,7 @@ export function Modal({ open, onClose, title, maxWidth = 'max-w-md', children }:
         /* Every dialog fits the viewport and scrolls inside itself: a dialog taller
            than a small phone used to push its own confirm button off-screen
            with nothing to scroll. (`scrollable` is now the default for every dialog.) */
-        className={`relative bg-coup-surface panel-sunk p-4 sm:p-6 w-full ${maxWidth} animate-slide-up max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain`}
+        className={`relative bg-coup-surface panel-sunk p-4 sm:p-6 w-full ${maxWidth} animate-slide-up nb-anim-slide-up max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}

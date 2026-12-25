@@ -12,7 +12,7 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="bg-coup-bg/60 panel-sunk p-3">
       <p className="text-xs text-coup-ink-mute mb-0.5">{label}</p>
-      <p className="text-lg font-bold text-gray-200">{value}</p>
+      <p className="text-lg font-bold text-coup-ink-mute">{value}</p>
     </div>
   );
 }

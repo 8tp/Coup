@@ -12,6 +12,7 @@ const home = {
   playVsBotsSub: 'شروع می‌شود · {count, plural, one {# رقیب} other {# رقیب}}',
   reformationAdds: "{reformation} دو جناح و {inquisitor} را اضافه می‌کند، که می‌تواند کارت یک رقیب را ببیند.",
   dealing: 'در حال توزیع…',
+  quickPlay: 'بازی سریع',
   createRoom: 'ایجاد اتاق',
   joinRoom: 'پیوستن به اتاق',
   publicRoom: 'اتاق عمومی',

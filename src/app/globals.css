@@ -55,25 +55,43 @@
        name instead of re-typing hexes (§1.1: five duplicated palettes is the
        problem this is meant to stop). Keep the two lists in sync.
        -------------------------------------------------------------------- */
-    --ground: #090d0e;       /* body, deepest table */
-    --ground-deep: #05090a;  /* wells, the deck recess, inside a deboss */
-    --surface: #17231f;      /* the felt */
-    --raised: #22302b;       /* seats, prompts, a step above the felt */
-    --line: #33443e;         /* the only hairline value — never a panel outline */
-    --ink: #f1ebde;          /* all primary text: bone, not white */
+    /* NEO-BRUTALISM THEME (branch newdesign) — dark by default.
+       Dark mode uses the deep teal-green from the original art direction
+       (#090d0e / #05090a / #17231f / #22302b) instead of pure black, keeping
+       the neo-brutalism bold outlines, hard shadows, saturated fills, heavy type.
+       Light mode flips the page ground / panel chrome; the game table
+       background is deliberately NOT touched by the theme (stays dark felt).
+       Mirrors `coup.*` in tailwind.config.ts. */
+    --ground: #090d0e;       /* page ground — deep teal-green (dark default) */
+    --ground-deep: #05090a;  /* recesses, wells, inset tracks */
+    --surface: #17231f;      /* panels — dark felt */
+    --raised: #22302b;       /* seats, prompts — one step up from felt */
+    --line: #f3ecdc;         /* outline color — cream, bold on dark */
+    --outline: #000000;     /* pure black for borders/shadows in dark mode */
+    --ink: #f3ecdc;          /* primary text — cream on dark */
     --ink-mute: #9fada6;     /* secondary text */
-    --brass: #d6a12a;        /* your turn, primary slabs, focus ring */
-    --brass-lit: #f2c744;    /* coin figures and the treasury only */
-    --crimson: #f27366;      /* the danger stripe colour, and only that */
-    --oxblood: #5f141c;      /* perimeter enamel, matching the table art */
+    --brass: #ffc800;        /* primary accent — signal yellow */
+    --brass-lit: #ffb800;    /* coin figures / treasury */
+    --crimson: #ff3b3b;      /* danger — vivid red-pink */
+    --oxblood: #8a1420;      /* deep danger shade */
 
-    /* §2.2 — the six character hues, low saturation. Glyph first, hue second. */
-    --char-duke: #b48ad0;
-    --char-assassin: #8d9ba6;
-    --char-captain: #5fa5d6;
-    --char-ambassador: #a9be5e;
-    --char-contessa: #e07b90;
-    --char-inquisitor: #5ac0c6;
+    /* Bright pressables (primary = brass/orange, danger = crimson) always carry
+       near-black text so it reads on the saturated fill in both themes. */
+    --accent-ink: #000000;
+
+    /* Neo-brutalism accent set (bold, flat, no glow). */
+    --nb-blue: #2d6bff;
+    --nb-pink: #ff3fa4;
+    --nb-orange: #ff7a00;
+    --nb-green: #15b26c;
+
+    /* §2.2 — the six character hues, high saturation, glyph first. */
+    --char-duke: #a855f7;
+    --char-assassin: #64748b;
+    --char-captain: #2563eb;
+    --char-ambassador: #6aa800;
+    --char-contessa: #ec4899;
+    --char-inquisitor: #06b6d4;
 
     /* --------------------------------------------------------------------
        ART-DIRECTION.md §5 — the two shadow languages, and the deboss.
@@ -85,22 +103,18 @@
        layer, not the soft ones: a sheet lying on a surface has a hard dark
        line where it meets that surface, and that line separates sheet from
        table before any value difference does. */
-    --shadow-paper:
-      0 0 0 1px rgba(0, 0, 0, 0.16),
-      0 1px 1px rgba(0, 0, 0, 0.20),
-      0 3px 6px rgba(0, 0, 0, 0.16),
-      0 10px 24px rgba(0, 0, 0, 0.12);
+    /* Neo-brutalism shadows — hard, zero-blur, offset down-right, near-black.
+       No blur, no gradient, no glow. Offset distance = border weight for a
+       consistent chunky look. */
+    --shadow-paper: 4px 4px 0 var(--outline);
+    --shadow-chrome: 4px 4px 0 var(--outline);
+    --shadow-sm-hard: 2px 2px 0 var(--outline);
 
-    /* Chrome — pressables, and only pressables. Zero blur is the point. */
-    --shadow-chrome: 3px 3px 0 var(--ground-deep);
-
-    /* Furniture — debossed, never outlined (§3.1). The 1px light line on the
-       BOTTOM inside edge is the physics: a groove cut into a surface lit from
-       above is dark at the top and catches light at the bottom. Reverse it and
-       the panel pops out instead of sinking in. */
+    /* Furniture — raised, not debossed: a solid slab sitting on the ground
+       with a hard outline and an offset shadow. */
     --deboss:
-      inset 0 2px 3px rgba(0, 0, 0, 0.25),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+      3px 3px 0 var(--outline),
+      0 0 0 3px var(--outline);
 
     /* --------------------------------------------------------------------
        ART-DIRECTION.md §1.2 — the hazard material.
@@ -113,7 +127,7 @@
     --hazard: repeating-linear-gradient(
       45deg,
       transparent 0 8px,
-      rgba(242, 115, 102, 0.26) 8px 10px
+      rgba(255, 59, 59, 0.26) 8px 10px
     );
 
     /* The same material at full strength, for a rail thin enough to need it. */
@@ -157,6 +171,57 @@
     --display-tracking: -0.02em;
   }
 
+  /* Themed scrollbars */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--ground-deep);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--surface);
+    border: 2px solid var(--ground-deep);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--ink-mute);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface) var(--ground-deep);
+  }
+
+  /* Themed checkbox — neo-brutalism */
+  input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 3px solid var(--outline);
+    background-color: var(--ground-deep);
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+  }
+  input[type="checkbox"]:checked {
+    background-color: var(--brass);
+  }
+  input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+     left: 0.25rem;
+     top: 0rem;
+     width: 0.4rem;
+     height: 0.65rem;
+     border: solid var(--accent-ink);
+     border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+
   html.text-size-large { font-size: 18px; }
   html.text-size-xl { font-size: 20px; }
 
@@ -167,52 +232,18 @@
        over the table, oxblood bleeding up from the floor, and faint wall
        panelling. It replaced a console-bezel image that framed every screen
        in a border the layout then had to dodge. */
-    background-color: #070b0c;
-    background-image:
-      radial-gradient(ellipse 85% 65% at 50% 42%, rgba(30, 52, 46, 0.55), transparent 72%),
-      radial-gradient(ellipse 120% 45% at 50% 108%, rgba(95, 20, 28, 0.22), transparent 70%),
-      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 120px),
-      linear-gradient(180deg, #0a1112 0%, #060909 100%);
-    background-attachment: fixed;
-  }
-
-  /* The same table, dim, standing in the room behind the home and lobby
-     menus — so every screen is the same place. The game screen draws the
-     real one and hides this. */
-  body::before {
-    content: '';
-    position: fixed;
-    left: 50%;
-    top: 58%;
-    z-index: -1;
-    width: min(118vw, 84rem);
-    aspect-ratio: 2.1 / 1;
-    border-radius: 50%;
-    background: radial-gradient(
-      closest-side,
-      rgba(26, 48, 40, 0.5) 0%,
-      rgba(16, 30, 25, 0.5) 91%,
-      rgba(150, 112, 34, 0.35) 91.4% 92%,
-      rgba(74, 16, 23, 0.55) 92.4% 99%,
-      transparent 99.4%
-    );
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-  }
-
-  body:has(.court-root)::before {
-    display: none;
+    background-color: var(--ground);
+    background-image: none;
+    background-attachment: scroll;
   }
 
   /* Menu screens stand in the painted council chamber; the drawn table above
      is the fallback while it loads and on the game screen's sibling pages. */
   body:has(.menu-root),
   body:has(.lobby-root) {
+    background-color: var(--ground);
     background-image:
-      linear-gradient(180deg, rgba(6, 10, 11, 0.55) 0%, rgba(6, 10, 11, 0.25) 45%, rgba(6, 10, 11, 0.7) 100%),
-      url('/assets/backgrounds/menu-chamber-wide-v1.webp');
-    background-size: cover;
-    background-position: center 60%;
+      linear-gradient(180deg, rgba(20, 17, 13, 0.0) 0%, rgba(20, 17, 13, 0.04) 45%, rgba(20, 17, 13, 0.08) 100%);
   }
 
   body:has(.menu-root)::before,
@@ -223,15 +254,13 @@
   @media (max-aspect-ratio: 4/5) {
     body:has(.menu-root),
     body:has(.lobby-root) {
-      background-image:
-        linear-gradient(180deg, rgba(6, 10, 11, 0.5) 0%, rgba(6, 10, 11, 0.2) 50%, rgba(6, 10, 11, 0.65) 100%),
-        url('/assets/backgrounds/menu-chamber-tall-v1.webp');
+      background-image: none;
       background-position: center bottom;
     }
   }
 
   :focus-visible {
-    outline: 2px solid #d6a12a;
+    outline: 3px solid var(--outline);
     outline-offset: 2px;
   }
 
@@ -283,14 +312,14 @@
     --display-tracking: 0;
   }
 
-  :lang(fa) {
-    --font-display: 'Vazirmatn', var(--font-display-persian), var(--font-display-latin), var(--font-display-latin-ext), 'Tahoma', system-ui, sans-serif;
-    --font-body: 'Vazirmatn', 'Tahoma', system-ui, -apple-system, sans-serif;
+  :lang(fa), [lang="fa"] {
+    --font-display: var(--font-display-persian), var(--font-display-latin), var(--font-display-latin-ext), 'Tahoma', system-ui, sans-serif;
+    --font-body: var(--font-display-persian), 'Tahoma', system-ui, -apple-system, sans-serif;
     --display-tracking: 0;
   }
 
-  :lang(fa) {
-    font-family: var(--font-body);
+  :lang(fa), [lang="fa"] {
+    font-family: var(--font-body) !important;
   }
 
   :lang(fa) * {
@@ -324,8 +353,8 @@
   :root:lang(ar) body,
   :root:lang(zh) body,
   :root:lang(hi) body,
-  :root:lang(fa) body {
-    font-family: var(--font-body);
+  :root:lang(fa) body, [lang="fa"] body {
+    font-family: var(--font-body) !important;
   }
 
   :root:lang(ar) :is(*, *::before, *::after),
@@ -443,7 +472,8 @@
     min-height: 48px;
     min-width: 48px;
     padding: 0.7rem 1.25rem;
-    border-radius: 3px;
+    border: 3px solid var(--outline);
+    border-radius: 6px;
     font-family: var(--font-display);
     font-weight: 700;
     font-size: var(--step-1);
@@ -459,8 +489,8 @@
   .btn-secondary:active:not(:disabled),
   .btn-danger:active:not(:disabled),
   .btn-ghost:active:not(:disabled) {
-    transform: translate(3px, 3px);
-    box-shadow: 0 0 0 var(--ground-deep);
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--outline);
   }
 
   /* An answer sent and not yet answered by the server (utils/pendingAnswer.ts):
@@ -491,44 +521,46 @@
 
   .btn-primary {
     background-color: var(--brass);
-    color: var(--ground);
+    color: var(--accent-ink);
   }
 
   .btn-primary:hover:not(:disabled) {
-    background-color: #e3b13c;
+    background-color: #ffd633;
+    color: var(--accent-ink);
   }
 
   .btn-secondary {
-    background-color: var(--raised);
-    color: var(--ink);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.05),
-      var(--shadow-chrome);
+    background-color: var(--surface);
+    color: var(--line);
+    border-color: var(--outline);
   }
 
   .btn-secondary:hover:not(:disabled) {
-    background-color: #2a3a34;
-    color: var(--brass);
+    background-color: var(--raised);
+    color: var(--line);
   }
 
   .btn-danger {
-    background-color: #a8323a;
-    color: var(--ink);
+    background-color: var(--crimson);
+    color: var(--accent-ink);
   }
 
   .btn-danger:hover:not(:disabled) {
-    background-color: #bb3a43;
+    background-color: #ff5252;
+    color: var(--accent-ink);
   }
 
-  /* A quiet pressable: furniture-coloured, for tertiary actions and tiles. */
+  /* A quiet pressable: keeps ink text so it reads on both themes. */
   .btn-ghost {
-    background-color: rgba(23, 35, 31, 0.75);
-    color: var(--ink-mute);
+    background-color: var(--ground-deep);
+    color: var(--ink);
+    border-color: var(--outline);
     font-size: var(--step-0);
   }
 
   .btn-ghost:hover:not(:disabled) {
-    color: var(--brass);
+    background-color: var(--raised);
+    color: var(--ink);
   }
 
   /* ------------------------------------------------------------------
@@ -549,7 +581,8 @@
      ------------------------------------------------------------------ */
   .card-container {
     @apply bg-coup-card p-4;
-    border-radius: 2px;
+    border: 3px solid var(--outline);
+    border-radius: 8px;
     --tw-shadow: var(--deboss);
     box-shadow:
       var(--tw-ring-offset-shadow, 0 0 #0000),
@@ -578,7 +611,8 @@
      element, and a plain `box-shadow` would be overwritten wholesale.
      ------------------------------------------------------------------ */
   .panel-sunk {
-    border-radius: 2px;
+    border: 3px solid var(--outline);
+    border-radius: 8px;
     --tw-shadow: var(--deboss);
     box-shadow:
       var(--tw-ring-offset-shadow, 0 0 #0000),
@@ -614,7 +648,7 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    border-radius: 0;
+    border-radius: 4px;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   }
 
@@ -710,7 +744,7 @@
   .gameover-plate,
   .gameover-hand,
   .gameover-status {
-    border-radius: 2px;
+    border-radius: 4px;
     background-color: rgba(9, 13, 14, 0.45);
     box-shadow: var(--deboss);
   }
@@ -927,7 +961,7 @@
     gap: 0.125rem;
     padding: 0.75rem 1rem max(0.375rem, env(safe-area-inset-bottom));
     background-color: var(--raised);
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--outline);
   }
 
   .gameover-actions {
@@ -986,7 +1020,7 @@
       height: auto;
       max-height: calc(100dvh - 3rem);
       max-width: 36rem;
-      border-radius: 2px;
+      border-radius: 4px;
       padding: 0;
     }
 
@@ -1185,7 +1219,7 @@
     content: '';
     position: absolute;
     inset: 2px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--outline);
     border-radius: 4px;
     pointer-events: none;
     z-index: 5;
@@ -1273,7 +1307,7 @@
   .card-action-label {
     font-size: calc(var(--label-size) * var(--label-fit, 1));
     text-transform: uppercase;
-    color: white;
+    color: var(--ink);
     line-height: 1;
     font-weight: 900;
     letter-spacing: 0;
@@ -1768,7 +1802,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: 2px; /* §5: 2px on furniture and plates */
+    border-radius: 4px; /* §5: 2px on furniture and plates */
     background-image: var(--hazard);
     pointer-events: none;
     animation: refuse-hatch 320ms ease-out both;
@@ -1825,8 +1859,8 @@
     margin-top: 0.5rem;
     padding-block: 0.375rem;
     padding-inline: 0.625rem 0.5rem;
-    border-radius: 2px;
-    background-color: var(--ground);
+    border-radius: 4px;
+    background-color: var(--ink);
     background-image: var(--hazard-rail);
     background-repeat: no-repeat;
     background-size: 3px 100%;
@@ -1953,7 +1987,7 @@
     @apply text-lg placeholder-coup-ink-mute w-full;
     min-height: 48px;
     padding: 0.7rem 0.9rem;
-    border-radius: 3px;
+    border-radius: 6px;
     background-color: var(--ground-deep);
     color: var(--ink);
     box-shadow: var(--deboss), inset 0 0 0 1px rgba(51, 68, 62, 0.6);
@@ -1987,13 +2021,13 @@
      ------------------------------------------------------------------ */
   .prompt-urgent {
     @apply p-3 animate-slide-up;
-    border-radius: 2px;
+    border-radius: 4px;
     /* Two layers over an opaque ground rather than one translucent colour:
        this replaced `bg-red-950`, which was opaque, and an urgent prompt is
        the one panel that must never let the table art through behind its
        text. The wash is `--oxblood` at 34%, composited here instead of
        flattened into a seventh hex. */
-    background-color: var(--ground);
+    background-color: var(--ink);
     background-image: var(--hazard-rail), linear-gradient(rgba(95, 20, 28, 0.34), rgba(95, 20, 28, 0.34));
     background-repeat: no-repeat, repeat;
     background-size: 100% 5px, auto;
@@ -2027,13 +2061,11 @@
 
   .prompt-action {
     @apply p-3 animate-slide-up;
-    border-radius: 2px;
-    background-color: rgba(214, 161, 42, 0.10); /* --brass at 10% */
-    background-image: linear-gradient(var(--brass), var(--brass));
-    background-repeat: no-repeat;
-    background-size: 100% 3px;
-    background-position: top left;
-    --tw-shadow: var(--deboss);
+    border-radius: 4px;
+    border: 3px solid var(--outline);
+    background-color: var(--surface);
+    color: var(--ink);
+    --tw-shadow: var(--shadow-chrome);
     box-shadow:
       var(--tw-ring-offset-shadow, 0 0 #0000),
       var(--tw-ring-shadow, 0 0 #0000),
@@ -2042,7 +2074,7 @@
 
   .prompt-info {
     @apply p-3 animate-fade-in;
-    border-radius: 2px;
+    border-radius: 4px;
     background-color: var(--raised);
     --tw-shadow: var(--deboss);
     box-shadow:
@@ -2128,7 +2160,7 @@
   }
 
   .how-to-play-tab[data-active='false'] {
-    @apply bg-coup-card text-gray-400 hover:text-white;
+    @apply bg-coup-card text-coup-ink-mute hover:text-coup-ink;
   }
 
   /* ==================================================================
@@ -2252,7 +2284,7 @@
 
   .menu-error {
     padding: 0.65rem 0.85rem;
-    border-radius: 3px;
+    border-radius: 6px;
     background-color: rgba(95, 20, 28, 0.85);
     background-image: var(--hazard-rail);
     background-repeat: no-repeat;
@@ -2267,14 +2299,14 @@
     flex-direction: column;
     gap: 0.75rem;
     padding: 1rem;
-    border-radius: 3px;
-    background-color: rgba(23, 35, 31, 0.92);
-    box-shadow:
-      0 0 0 1px rgba(0, 0, 0, 0.5),
-      0 18px 40px rgba(0, 0, 0, 0.45);
+    border: 3px solid var(--outline);
+    border-radius: 10px;
+    background-color: var(--surface);
     background-image: linear-gradient(var(--brass), var(--brass));
     background-repeat: no-repeat;
-    background-size: 100% 3px;
+    background-size: 100% 10px;
+    background-position: top;
+    box-shadow: var(--shadow-chrome);
   }
 
   .menu-label {
@@ -2327,7 +2359,7 @@
     flex-direction: column;
     gap: 0.6rem;
     padding: 0.75rem;
-    border-radius: 3px;
+    border-radius: 6px;
     background-color: var(--ground-deep);
     box-shadow: var(--deboss);
   }
@@ -2348,34 +2380,40 @@
     flex: none;
     width: 3rem;
     height: 1.75rem;
-    border-radius: 9999px;
-    background-color: #3a4a44;
+    border-radius: 4px;
+    background-color: var(--ground-deep);
+    border: 3px solid var(--outline);
+    box-shadow: 2px 2px 0 var(--outline);
+    box-sizing: border-box;
     transition: background-color 150ms;
   }
 
   .switch-track > span {
     position: absolute;
-    top: 0.2rem;
-    inset-inline-start: 0.2rem;
-    width: 1.35rem;
-    height: 1.35rem;
-    border-radius: 9999px;
+    top: 0.15rem;
+    left: 0.15rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 4px;
     background-color: var(--ink);
+    border: 2px solid var(--outline);
     transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  .switch-track.is-on {
+  .switch-track.is-on > span {
+    transform: translateX(1.2rem);
     background-color: var(--brass);
   }
 
-  .switch-track.is-on > span {
-    transform: translateX(1.25rem);
+  [dir='rtl'] .switch-track > span {
+    left: auto;
+    right: 0.15rem;
   }
 
-  /* Right to left: off sits at the start (right), on slides towards the end. */
   [dir='rtl'] .switch-track.is-on > span {
-    transform: translateX(-1.25rem);
+    transform: translateX(-1.2rem);
   }
+
 
   .menu-code-row {
     display: flex;
@@ -2422,8 +2460,9 @@
 
   .menu-empty {
     padding: 0.85rem;
-    border-radius: 3px;
-    background-color: rgba(5, 9, 10, 0.5);
+    border-radius: 6px;
+    background-color: var(--ground-deep);
+    border: 1px solid var(--outline);
     color: var(--ink-mute);
     font-size: var(--step--1);
     text-align: center;
@@ -2444,8 +2483,9 @@
     gap: 0.75rem;
     padding-block: 0.5rem;
     padding-inline: 0.85rem 0.5rem;
-    border-radius: 3px;
-    background-color: rgba(23, 35, 31, 0.85);
+    border-radius: 6px;
+    background-color: var(--ground-deep);
+    border: 1px solid var(--outline);
   }
 
   .menu-room-name {
@@ -2600,7 +2640,7 @@
     background-color: #070b0c;
     background-image:
       linear-gradient(180deg, rgba(6, 10, 11, 0.55) 0%, rgba(6, 10, 11, 0.25) 45%, rgba(6, 10, 11, 0.7) 100%),
-      url('/assets/backgrounds/menu-chamber-wide-v1.webp');
+      var(--menu-bg-wide, url('/assets/backgrounds/menu-chamber-wide-v1.webp'));
     background-attachment: scroll;
     background-repeat: no-repeat;
     /* `cover` in a 100vw x 100lvh box; the wide chamber is 1672x941. */
@@ -2612,7 +2652,7 @@
     body:has(.landing-below) {
       background-image:
         linear-gradient(180deg, rgba(6, 10, 11, 0.5) 0%, rgba(6, 10, 11, 0.2) 50%, rgba(6, 10, 11, 0.65) 100%),
-        url('/assets/backgrounds/menu-chamber-tall-v1.webp');
+        var(--menu-bg-tall, url('/assets/backgrounds/menu-chamber-tall-v1.webp'));
       /* The tall chamber is 900x1600, anchored to the bottom of the screen. */
       background-size: 100% 100lvh, max(100vw, 100lvh * 900 / 1600) auto;
       background-position: 0 0, center calc(100lvh - max(100lvh, 100vw * 1600 / 900));
@@ -2731,12 +2771,14 @@
     align-items: center;
     gap: 0.25rem;
     padding-inline: 0.75rem 0.25rem;
-    border-radius: 2px;
-    background-color: rgba(23, 35, 31, 0.96);
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 12px 28px rgba(0, 0, 0, 0.45);
+    border-radius: 4px;
+    border: 3px solid var(--outline);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-chrome);
     background-image: linear-gradient(var(--brass), var(--brass));
     background-repeat: no-repeat;
     background-size: 100% 3px;
+    color: var(--ink);
   }
 
   .lang-suggest-link {
@@ -2861,7 +2903,7 @@
     min-height: 56px;
     padding-block: 0.4rem;
     padding-inline: 0.85rem 0.4rem;
-    border-radius: 3px;
+    border-radius: 6px;
     background-color: var(--ground-deep);
     box-shadow: var(--deboss);
   }
@@ -2911,7 +2953,7 @@
     justify-content: center;
     width: 44px;
     height: 44px;
-    border-radius: 3px;
+    border-radius: 6px;
     color: var(--ink-mute);
   }
 
@@ -2943,15 +2985,16 @@
   .lobby-seg {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    padding: 0.2rem;
-    border-radius: 3px;
-    background-color: var(--ground-deep);
+    padding: 0.25rem;
+    border: 3px solid var(--outline);
+    border-radius: 8px;
+    background-color: var(--surface);
     box-shadow: var(--deboss);
   }
 
   .lobby-seg > button {
     min-height: 44px;
-    border-radius: 2px;
+    border-radius: 4px;
     font-family: var(--font-display);
     font-weight: 700;
     color: var(--ink-mute);
@@ -2960,7 +3003,7 @@
 
   .lobby-seg > button.is-on {
     background-color: var(--brass);
-    color: var(--ground);
+    color: var(--accent-ink);
   }
 
   /* A range you can actually grab with a thumb: 44px tall hit area, 28px knob. */
@@ -2977,7 +3020,7 @@
     height: 6px;
     border-radius: 9999px;
     background: var(--ground-deep);
-    box-shadow: inset 0 0 0 1px var(--line);
+    box-shadow: inset 0 0 0 1px var(--outline);
   }
 
   .lobby-range::-moz-range-track {
@@ -3145,15 +3188,17 @@
        last one off screen); an icon does not need to grow past 48px. */
     width: clamp(44px, 2.75rem, 48px);
     height: clamp(44px, 2.75rem, 48px);
-    border-radius: 3px;
-    color: var(--ink-mute);
-    background-color: rgba(23, 35, 31, 0.7);
+    border: 3px solid var(--outline);
+    border-radius: 4px;
+    color: var(--ink);
+    background-color: var(--surface);
     box-shadow: var(--shadow-chrome);
-    transition: color 120ms, transform 80ms, box-shadow 80ms;
+    transition: color 120ms, background-color 120ms, transform 80ms, box-shadow 80ms;
   }
 
   .court-icon-btn:hover {
     color: var(--brass);
+    border-color: var(--brass);
   }
 
   .court-icon-btn:active {
@@ -3170,7 +3215,7 @@
     padding: 0 0.2rem;
     border-radius: 9999px;
     background-color: var(--brass);
-    color: var(--ground);
+    color: var(--ink);
     font-size: 0.6875rem;
     font-weight: 800;
     line-height: 1.1rem;
@@ -3184,7 +3229,7 @@
     align-items: center;
     margin-bottom: 0.4rem;
     padding: 0.35rem 0.75rem;
-    border-radius: 2px;
+    border-radius: 4px;
     background-color: var(--raised);
     color: var(--ink-mute);
     font-size: var(--step--1);
@@ -3248,7 +3293,7 @@
     position: absolute;
     inset: 0.6rem;
     border-radius: 50%;
-    border: 2px solid rgba(214, 161, 42, 0.75);
+    border: 2px solid rgba(255, 200, 0, 0.85);
     box-shadow:
       inset 0 1px 0 rgba(0, 0, 0, 0.5),
       0 1px 0 rgba(255, 230, 170, 0.18);
@@ -3416,8 +3461,8 @@
     gap: 0.7rem;
     padding: 0.45rem 1rem 0.45rem 0.5rem;
     border-radius: 6px;
-    background-color: var(--ink);
-    color: var(--ground);
+    background-color: var(--surface);
+    color: var(--ink);
     box-shadow: var(--shadow-paper);
     transform: rotate(-1.2deg);
     animation: plaque-land 280ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -3427,7 +3472,7 @@
     margin-top: -0.4rem;
     margin-inline-start: 4rem;
     transform: rotate(2deg);
-    background-color: #d9d1c0;
+    background-color: var(--ground-deep);
     animation-delay: 60ms;
   }
 
@@ -3439,7 +3484,7 @@
     right: -3%;
     top: 54%;
     height: 0.3rem;
-    background-color: var(--ground);
+    background-color: var(--ink);
     transform: rotate(-3deg);
   }
 
@@ -3485,7 +3530,7 @@
     align-items: center;
     gap: 0.3rem;
     padding: 0.35rem 0.35rem 0.4rem;
-    border-radius: 2px;
+    border-radius: 4px;
     background-color: rgba(34, 48, 43, 0.94);
     box-shadow:
       0 0 0 1px rgba(0, 0, 0, 0.45),
@@ -3533,7 +3578,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: 2px;
+    border-radius: 4px;
     background-image: var(--hazard);
     pointer-events: none;
   }
@@ -3620,7 +3665,7 @@
     border-radius: 9999px;
     background-color: var(--ground-deep);
     color: var(--ink-mute);
-    box-shadow: 0 0 0 1px var(--line);
+    box-shadow: 0 0 0 1px var(--outline);
   }
 
   .court-seat-mute.is-muted {
@@ -3664,7 +3709,7 @@
     padding: 0.3rem 0.55rem;
     border-radius: 6px;
     background-color: var(--ink);
-    color: var(--ground);
+    color: var(--ink);
     font-size: var(--step--1);
     line-height: 1.25;
     box-shadow: var(--shadow-paper);
@@ -3729,7 +3774,7 @@
     align-items: center;
     gap: 0.4rem;
     padding: 0.6rem 0.9rem 0.5rem;
-    border-radius: 2px;
+    border-radius: 4px;
     background-color: rgba(23, 35, 31, 0.92);
     box-shadow:
       0 0 0 1px rgba(0, 0, 0, 0.5),
@@ -3786,7 +3831,7 @@
     gap: 0.2rem;
     width: 100%;
     padding: 0.5rem 0.6rem;
-    border-radius: 2px;
+    border-radius: 4px;
     text-align: start;
     color: var(--ink);
     font-size: var(--step--1);
@@ -3834,7 +3879,7 @@
     flex-direction: column;
     gap: 0.125rem;
     padding-inline-start: 0.5rem;
-    border-inline-start: 3px solid var(--line);
+    border-inline-start: 3px solid var(--outline);
   }
 
   .log-line {
@@ -3879,7 +3924,7 @@
     width: 16px;
     height: 16px;
     margin-top: 2px;
-    border-radius: 2px;
+    border-radius: 4px;
     color: var(--ink-mute);
   }
 
@@ -3892,7 +3937,7 @@
 
   /* Ink slab: a block. */
   .log-stamp[data-kind='block'] {
-    color: var(--ground);
+    color: var(--ink);
     background-color: var(--ink);
   }
 
@@ -3935,7 +3980,7 @@
     display: inline-block;
     margin-inline-start: 0.375rem;
     padding: 0 0.375rem;
-    border-radius: 2px;
+    border-radius: 4px;
     font-size: 11px;
     line-height: 1.125rem;
     font-weight: 700;
@@ -3956,7 +4001,7 @@
 
   .log-explain {
     color: var(--ink-mute);
-    box-shadow: inset 0 0 0 1px var(--line);
+    box-shadow: inset 0 0 0 1px var(--outline);
     transition: color 120ms, box-shadow 120ms;
   }
 
@@ -3972,7 +4017,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 0.2rem;
     padding: 0.2rem;
-    border-radius: 3px;
+    border-radius: 6px;
     background-color: var(--ground-deep);
     box-shadow: var(--deboss);
   }
@@ -3984,7 +4029,7 @@
     justify-content: center;
     min-height: 44px;
     padding: 0.3rem 0.5rem;
-    border-radius: 2px;
+    border-radius: 4px;
     font-family: var(--font-body);
     font-weight: 600;
     line-height: 1.2;
@@ -4000,11 +4045,11 @@
 
   .lang-picker > button.is-on {
     background-color: var(--brass);
-    color: var(--ground);
+    color: var(--accent-ink);
   }
 
   .lang-picker > button.is-on small {
-    color: var(--ground);
+    color: var(--accent-ink);
   }
 
   .lang-picker > .lang-picker-auto {
@@ -4036,7 +4081,7 @@
   .table-talk {
     display: flex;
     flex-direction: column;
-    border-radius: 3px;
+    border-radius: 6px;
     background-color: rgba(11, 18, 16, 0.92);
     box-shadow:
       0 0 0 1px rgba(0, 0, 0, 0.5),
@@ -4168,7 +4213,7 @@
 
   .drawer-mutes {
     margin-bottom: 0.5rem;
-    border-radius: 3px;
+    border-radius: 6px;
     background-color: var(--ground-deep);
   }
 
@@ -4362,7 +4407,7 @@
   .risk-note {
     margin-bottom: 0.5rem;
     padding: 0.4rem 0.6rem 0.4rem;
-    border-radius: 2px;
+    border-radius: 4px;
     background-color: rgba(5, 9, 10, 0.55);
     color: var(--ink);
     font-size: var(--step--1);
@@ -4397,7 +4442,7 @@
     height: 2.4rem;
     margin-top: 0.25rem;
     padding-inline: 0.6rem;
-    border-radius: 2px;
+    border-radius: 4px;
     background-color: rgba(5, 9, 10, 0.55);
     color: var(--ink);
     font-size: var(--step--1);
@@ -4774,6 +4819,7 @@
   }
 
   .table-object-label {
+    font-family: var(--font-body);
     font-size: var(--step--1);
     line-height: 1.2;
     color: var(--ink-mute);
@@ -4786,7 +4832,7 @@
     position: relative;
     width: 4.25rem;
     height: 7.25rem;
-    border-radius: 2px;
+    border-radius: 4px;
     background-color: var(--ground-deep);
     box-shadow: var(--deboss);
   }
@@ -4826,7 +4872,7 @@
     position: relative;
     width: 3rem;
     height: 4rem;
-    border-radius: 2px;
+    border-radius: 4px;
     background-color: var(--ground-deep);
     box-shadow: var(--deboss);
   }
@@ -4863,7 +4909,7 @@
     max-height: 100%;
     overflow: hidden;
     padding: 0.625rem;
-    border-radius: 2px;
+    border-radius: 4px;
     background-color: rgba(5, 9, 10, 0.55);
     box-shadow: var(--deboss);
   }
@@ -4923,7 +4969,7 @@
     .onb-stage {
       width: min(55rem, calc(100vw - 3rem));
       height: min(42rem, calc(100dvh - 3rem));
-      border-radius: 3px;
+      border-radius: 6px;
       background-color: rgba(23, 35, 31, 0.98);
       box-shadow:
         0 0 0 1px rgba(0, 0, 0, 0.55),
@@ -5104,7 +5150,7 @@
     align-items: center;
     padding-block: 0.5rem;
     padding-inline: 0.9rem 0.75rem;
-    border-radius: 2px;
+    border-radius: 4px;
     background-color: var(--ground-deep);
     background-image: linear-gradient(var(--ink-mute), var(--ink-mute));
     background-repeat: no-repeat;
@@ -5281,7 +5327,7 @@
     top: 40%;
     padding: 0.15rem 0;
     background-color: var(--ink);
-    color: var(--ground);
+    color: var(--ink);
     font-size: var(--step-2);
     text-align: center;
     transform: rotate(-4deg);
@@ -5349,7 +5395,7 @@
     min-width: 0;
     min-height: 52px;
     padding: 0.4rem 0.5rem;
-    border-radius: 3px;
+    border-radius: 6px;
     text-align: start;
     background-color: var(--raised);
     color: var(--ink);
@@ -5436,7 +5482,7 @@
     justify-content: center;
     gap: 0.2rem;
     padding: 0.35rem 0.2rem;
-    border-radius: 3px;
+    border-radius: 6px;
     background-color: var(--raised);
     color: var(--ink);
     box-shadow:
@@ -5519,7 +5565,7 @@
     align-items: center;
     gap: 0.15rem;
     padding: 0.5rem 0.85rem;
-    border-radius: 2px;
+    border-radius: 4px;
     background-color: rgba(5, 9, 10, 0.45);
     box-shadow: var(--deboss);
   }
@@ -5555,7 +5601,7 @@
     gap: 0.55rem;
     min-width: 0;
     padding: 0.45rem 0.55rem;
-    border-radius: 2px;
+    border-radius: 4px;
     background-color: var(--ground-deep);
     box-shadow: var(--deboss);
   }
@@ -5649,7 +5695,7 @@
     .practice-sheet-root { align-items: center; }
     .practice-sheet {
       width: min(28rem, calc(100vw - 2rem));
-      border-radius: 3px;
+      border-radius: 6px;
     }
   }
 
@@ -5709,7 +5755,7 @@
     z-index: 40;
     width: 20rem;
     padding: 0.55rem 0.75rem 0.65rem;
-    border-radius: 3px;
+    border-radius: 6px;
     background-color: rgba(11, 18, 16, 0.97);
     background-image: linear-gradient(var(--brass), var(--brass));
     background-repeat: no-repeat;
@@ -5841,7 +5887,7 @@
     min-width: 44px;
     min-height: 44px;
     padding: 0 0.5rem;
-    border-radius: 3px;
+    border-radius: 6px;
     font-size: var(--step--1);
     font-weight: 700;
     color: var(--ink-mute);
@@ -6060,4 +6106,74 @@
 :root:lang(hi) [role='timer'] > .figure {
   width: auto;
   white-space: nowrap;
+}
+
+/* ======================================================================
+   NEO-BRUTALISM ANIMATIONS (branch newdesign) — punchy, bouncy, bold.
+   ====================================================================== */
+@keyframes nb-pop {
+  0% { transform: scale(0.92); opacity: 0; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes nb-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes nb-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes nb-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-3deg); }
+  75% { transform: rotate(3deg); }
+}
+@keyframes nb-slide-up {
+  0% { transform: translateY(24px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes nb-fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes nb-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,200,0,0.6); }
+  50% { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(255,200,0,0); }
+}
+@keyframes nb-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes nb-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes nb-glow {
+  0%, 100% { box-shadow: 4px 4px 0 var(--outline); }
+  50% { box-shadow: 4px 4px 0 var(--brass), 0 0 16px var(--brass); }
+}
+
+.nb-anim-pop { animation: nb-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.nb-anim-bounce { animation: nb-bounce 0.6s ease-in-out infinite; }
+.nb-anim-slide-up { animation: nb-slide-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.nb-anim-fade-in { animation: nb-fade-in 0.3s ease-out both; }
+.nb-anim-shake { animation: nb-shake 0.4s ease-in-out; }
+.nb-anim-wiggle { animation: nb-wiggle 0.5s ease-in-out; }
+.nb-anim-float { animation: nb-float 2s ease-in-out infinite; }
+.nb-anim-pulse { animation: nb-pulse 1.6s ease-in-out infinite; }
+
+/* Punchy hover lift for pressables. */
+.btn-primary:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled),
+.btn-danger:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+}
+.btn-primary:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled),
+.btn-danger:hover:not(:disabled) {
+  box-shadow: 6px 6px 0 var(--outline);
 }
