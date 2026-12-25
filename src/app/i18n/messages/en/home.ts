@@ -27,6 +27,8 @@ const home = {
   reformationAdds: "{reformation} adds two factions and the {inquisitor}, who can look at an opponent's card.",
   /** Shown on a button while the game is being set up (cards being dealt). */
   dealing: 'Dealing…',
+  /** Button that opens quick play matchmaking. */
+  quickPlay: 'Quick Play',
   /** Button that opens the create-room options. Verb phrase. */
   createRoom: 'Create room',
   /** Button that opens the room-code field. Verb phrase. Also named in lobby.codeHint. */

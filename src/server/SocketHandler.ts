@@ -1,6 +1,6 @@
 import { Server, Socket } from 'socket.io';
 import { ClientToServerEvents, ServerToClientEvents } from '../shared/protocol';
-import { ActionType, BotPersonality, BotReplaceReason, Character, ClientRoomPlayer, GameState, GameStatus, RoomOrigin, TurnPhase } from '../shared/types';
+import { ActionType, BotPersonality, BotReplaceReason, Character, ClientRoomPlayer, GameMode, GameState, GameStatus, RoomOrigin, TurnPhase } from '../shared/types';
 import { MAX_PLAYERS, QUICK_PHRASES, REACTIONS,RATE_LIMIT_ROOM_CREATE_MS, RATE_LIMIT_ROOM_JOIN_MS, RATE_LIMIT_GAME_ACTION_MS, RATE_LIMIT_BOT_ADD_MS } from '../shared/constants';
 import { validateName, validateChatMessage } from './ContentFilter';
 import { nameKey } from '../shared/textLimits';
@@ -29,12 +29,34 @@ export class SocketHandler {
   /** Per-socket rate limits: socketId -> (eventName -> lastTimestamp) */
   private socketRateLimits: Map<string, Map<string, number>> = new Map();
   private feedback: FeedbackService;
+  /** Matchmaking match emission interval timer. */
+  private matchEmitInterval: ReturnType<typeof setInterval>;
 
   constructor(io: Server<ClientToServerEvents, ServerToClientEvents>, roomManager: RoomManager, options: SocketHandlerOptions = {}) {
     this.io = io;
     this.roomManager = roomManager;
     this.feedback = options.feedback ?? new FeedbackService();
     this.roomManager.setRoomEventListener(event => this.handleRoomEvent(event));
+    // Emit pending match results to clients every 2 seconds
+    this.matchEmitInterval = setInterval(() => this.emitPendingMatches(), 2_000);
+  }
+
+  /** Drain pending match results from RoomManager and emit match_found to each player. */
+  private emitPendingMatches(): void {
+    const pending = this.roomManager.drainPendingMatches();
+    for (const match of pending) {
+      for (const p of match.players) {
+        const sock = this.io.sockets.sockets.get(p.socketId);
+        if (sock) {
+          sock.emit('matchmaking:match_found', {
+            roomCode: match.roomCode,
+            playerId: p.playerId,
+            sessionToken: p.sessionToken,
+            gameMode: match.gameMode,
+          });
+        }
+      }
+    }
   }
 
   /** Broadcast room changes that happened on a timer or automatically. */
@@ -1052,10 +1074,58 @@ export class SocketHandler {
       socket.emit('game:state', serializeForPlayer(ctx.engine.getFullState(), ctx.player.id, ctx.room.players, predictions.forRoom(ctx.room.code)));
     });
 
+    // ─── Matchmaking ───
+
+    socket.on('matchmaking:join_queue', (data, callback) => {
+      if (typeof callback !== 'function') return;
+      try {
+        if (this.roomManager.hasSocketMembership(socket.id)) {
+          callback(failedAck('Already in a room'));
+          return;
+        }
+        if (!data || typeof data.playerName !== 'string' || !data.playerName.trim()) {
+          callback(failedAck('Invalid player name'));
+          return;
+        }
+        if (!Object.values(GameMode).includes(data.gameMode)) {
+          callback(failedAck('Invalid game mode'));
+          return;
+        }
+
+        const result = this.roomManager.joinMatchmakingQueue(socket.id, data.playerName.trim(), data.gameMode);
+        if ('error' in result) {
+          callback(failedAck(result.error));
+          return;
+        }
+
+        // Emit initial queue status to this player
+        socket.emit('matchmaking:queue_status', {
+          waiting: result.waiting,
+          position: result.position,
+          estimatedWaitMs: Math.max(0, (result.waiting - 1) * 2000),
+        });
+
+        callback({ success: true });
+      } catch (err) {
+        callback(failedAck('Failed to join queue'));
+      }
+    });
+
+    socket.on('matchmaking:leave_queue', (callback) => {
+      if (typeof callback !== 'function') return;
+      try {
+        const removed = this.roomManager.leaveMatchmakingQueue(socket.id);
+        callback({ success: removed });
+      } catch (err) {
+        callback(failedAck('Failed to leave queue'));
+      }
+    });
+
     socket.on('disconnect', () => {
       this.untrackConnection(socket);
       this.socketRateLimits.delete(socket.id);
       this.feedback.releaseConnection(socket.id);
+      this.roomManager.removeFromMatchmakingQueue(socket.id);
       this.handleLeave(socket, false);
     });
   }

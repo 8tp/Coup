@@ -21,7 +21,8 @@ import tutorial from './tutorial';
 import rules from './rules';
 import seo from './seo';
 import stats from './stats';
+import quickplay from './quickplay';
 
-const en = { common, glossary, log, errors, settings, home, lobby, game, prompts, gameover, feedback, tutorial, rules, seo, stats };
+const en = { common, glossary, log, errors, settings, home, lobby, game, prompts, gameover, feedback, tutorial, rules, seo, stats, quickplay };
 
 export default en;

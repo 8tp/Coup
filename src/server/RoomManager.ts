@@ -23,6 +23,14 @@ export interface RoomManagerOptions {
   gameLogStorage?: GameLogStorage | null;
 }
 
+/** A player waiting in the matchmaking queue. */
+export interface QueuedPlayer {
+  socketId: string;
+  playerName: string;
+  gameMode: GameMode;
+  joinedAt: number;
+}
+
 /**
  * Room changes that happen outside a direct request (timers, automatic
  * resets), so the socket layer can broadcast them.
@@ -57,6 +65,10 @@ export class RoomManager {
    * Only `countLocales` reads it.
    */
   private locales: WeakMap<RoomPlayer | Spectator, Locale> = new WeakMap();
+  /** Matchmaking queue: socketId -> QueuedPlayer. */
+  private matchmakingQueue: Map<string, QueuedPlayer> = new Map();
+  /** Matchmaking processing interval timer. */
+  private matchmakingInterval: ReturnType<typeof setInterval>;
   /** Knocked-out players' picks for the current game. */
   readonly predictions = new WinnerPredictions();
   private gameLogStorage: GameLogStorage | null;
@@ -67,6 +79,8 @@ export class RoomManager {
     this.gameLogStorage = options.gameLogStorage ?? null;
     // Periodic cleanup of stale rooms
     this.cleanupInterval = setInterval(() => this.cleanup(), 60_000);
+    // Periodic matchmaking processing: check for matches every 2 seconds
+    this.matchmakingInterval = setInterval(() => this.processMatchmakingQueue(), 2_000);
   }
 
   /** Subscribe to timer-driven / automatic room changes (one listener). */
@@ -1257,11 +1271,147 @@ export class RoomManager {
 
   destroy(): void {
     clearInterval(this.cleanupInterval);
+    clearInterval(this.matchmakingInterval);
     for (const timer of this.disconnectTimers.values()) {
       clearTimeout(timer);
     }
     this.disconnectTimers.clear();
     this.lastHumanActivityAt.clear();
     this.afkStrikes.clear();
+    this.matchmakingQueue.clear();
+  }
+
+  // ─── Matchmaking ───
+
+  /** Join the matchmaking queue. Returns the player's position in the queue. */
+  joinMatchmakingQueue(socketId: string, playerName: string, gameMode: GameMode): { position: number; waiting: number } | { error: string } {
+    // Remove from queue if already present (re-join)
+    this.matchmakingQueue.delete(socketId);
+
+    const queuedPlayer: QueuedPlayer = { socketId, playerName, gameMode, joinedAt: Date.now() };
+    this.matchmakingQueue.set(socketId, queuedPlayer);
+
+    const sameMode = Array.from(this.matchmakingQueue.values()).filter(p => p.gameMode === gameMode);
+    const position = sameMode.findIndex(p => p.socketId === socketId) + 1;
+    const waiting = sameMode.length;
+
+    return { position, waiting };
+  }
+
+  /** Leave the matchmaking queue. */
+  leaveMatchmakingQueue(socketId: string): boolean {
+    return this.matchmakingQueue.delete(socketId);
+  }
+
+  /** Remove a player from the queue by socketId (called on disconnect). */
+  removeFromMatchmakingQueue(socketId: string): void {
+    this.matchmakingQueue.delete(socketId);
+  }
+
+  /** Get queue status for a specific socket. */
+  getQueueStatus(socketId: string): { position: number; waiting: number; gameMode: GameMode } | { error: string } {
+    const queued = this.matchmakingQueue.get(socketId);
+    if (!queued) return { error: 'Not in queue' };
+
+    const sameMode = Array.from(this.matchmakingQueue.values()).filter(p => p.gameMode === queued.gameMode);
+    const position = sameMode.findIndex(p => p.socketId === socketId) + 1;
+
+    return { position, waiting: sameMode.length, gameMode: queued.gameMode };
+  }
+
+  /** Get total waiting count per game mode. */
+  getQueueStats(): Record<GameMode, number> {
+    const stats: Record<GameMode, number> = { [GameMode.Classic]: 0, [GameMode.Reformation]: 0 };
+    for (const q of this.matchmakingQueue.values()) {
+      stats[q.gameMode] = (stats[q.gameMode] ?? 0) + 1;
+    }
+    return stats;
+  }
+
+  /** Process the matchmaking queue: match 2+ players with the same game mode. */
+  processMatchmakingQueue(): void {
+    // Group queued players by game mode
+    const byMode = new Map<GameMode, QueuedPlayer[]>();
+    for (const q of this.matchmakingQueue.values()) {
+      const list = byMode.get(q.gameMode) ?? [];
+      list.push(q);
+      byMode.set(q.gameMode, list);
+    }
+
+    for (const [gameMode, players] of byMode.entries()) {
+      // Sort by join time (earliest first)
+      players.sort((a, b) => a.joinedAt - b.joinedAt);
+
+      // Match groups of 2-4 players (MIN_PLAYERS to a reasonable small group)
+      while (players.length >= MIN_PLAYERS) {
+        const matched = players.splice(0, Math.min(players.length, 4));
+
+        // Remove matched players from queue
+        for (const p of matched) {
+          this.matchmakingQueue.delete(p.socketId);
+        }
+
+        // Create a public room for the match
+        const host = matched[0];
+        try {
+          const { room, playerId, sessionToken } = this.createRoom(
+            host.playerName,
+            host.socketId,
+            true, // isPublic
+            'matchmaking',
+          );
+
+          // Update settings for the chosen game mode
+          this.updateSettings(room.code, {
+            ...DEFAULT_ROOM_SETTINGS,
+            gameMode,
+            useInquisitor: gameMode === GameMode.Reformation,
+            isPublic: true,
+          });
+
+  // Store match result for SocketHandler to pick up
+          // We use a simple approach: SocketHandler will check this after processing
+          // Collect per-player credentials so each client receives its own playerId/sessionToken
+          const playersWithCredentials: Array<{ socketId: string; playerId: string; sessionToken: string }> = [
+            { socketId: host.socketId, playerId, sessionToken },
+          ];
+          for (let i = 1; i < matched.length; i++) {
+            const p = matched[i];
+            const result = this.joinRoom(room.code, p.playerName, p.socketId);
+            if ('error' in result) {
+              console.error(`Failed to join matchmaking player ${p.playerName} to room ${room.code}: ${result.error}`);
+            } else {
+              playersWithCredentials.push({ socketId: p.socketId, playerId: result.playerId, sessionToken: result.sessionToken });
+            }
+          }
+
+          const matchResult: { roomCode: string; players: Array<{ socketId: string; playerId: string; sessionToken: string }>; gameMode: GameMode } = {
+            roomCode: room.code,
+            players: playersWithCredentials,
+            gameMode,
+          };
+
+          // Emit match found through the room event listener
+          this.notify({
+            type: 'updated',
+            roomCode: room.code,
+            room: this.rooms.get(room.code)!,
+          });
+
+          // Store match result for SocketHandler to pick up
+          (this as any).pendingMatches = (this as any).pendingMatches ?? [];
+          (this as any).pendingMatches.push(matchResult);
+        } catch (err) {
+          console.error('Failed to create matchmaking room:', err);
+        }
+      }
+    }
+  }
+
+  /** Drain pending match results for SocketHandler to emit to clients. */
+  drainPendingMatches(): Array<{ roomCode: string; players: Array<{ socketId: string; playerId: string; sessionToken: string }>; gameMode: GameMode }> {
+    const pending = (this as any).pendingMatches ?? [];
+    (this as any).pendingMatches = [];
+    return pending;
   }
 }

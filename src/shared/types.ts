@@ -452,7 +452,7 @@ export interface PublicRoomInfo {
 export type BotReplaceReason = 'disconnect' | 'left' | 'afk';
 
 /** How a room was created — used for funnel metrics only. */
-export type RoomOrigin = 'standard' | 'quick_play' | 'practice';
+export type RoomOrigin = 'standard' | 'quick_play' | 'practice' | 'matchmaking';
 
 // ─── Challenge Reveal Event ───
 export interface ChallengeRevealEvent {
