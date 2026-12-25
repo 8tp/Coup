@@ -83,6 +83,10 @@ const server = {
   invalid_examine: 'این بررسی نمی‌تواند ادامه یابد.',
   cannot_present_revealed: 'یک کارت پنهان نمایش دهید.',
   moment_passed: 'خیلی دیر شد. آن مرحله تمام شده است.',
+  invalid_game_mode: 'این حالت بازی در دسترس نیست',
+  join_queue_failed: 'قسمت ورود به صف هماهنگی امکان‌پذیر نبود',
+  leave_queue_failed: 'خروج از صف هماهنگی امکان‌پذیر نبود',
+  not_in_queue: 'شما در صف هماهنگی نیستید',
   unknown: '',
 } satisfies Record<ServerErrorCode, string>;
 

@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback, useState } from 'react';
 import { io, Socket } from 'socket.io-client';
 import type { ClientToServerEvents, ServerNotice, ServerToClientEvents } from '@/shared/protocol';
 import { describeAckError, describeServerError } from '../i18n/serverErrors';
 import { getT, resolvePreferredLocale } from '../i18n/runtime';
-import type { BotPersonality, ChallengeRevealEvent, ChatMessage, ClientGameState, ClientRoomPlayer, ClientSpectator, PublicRoomInfo, RoomOrigin, RoomSettings } from '@/shared/types';
+import type { BotPersonality, ChallengeRevealEvent, ChatMessage, ClientGameState, ClientRoomPlayer, ClientSpectator, GameMode, PublicRoomInfo, RoomOrigin, RoomSettings } from '@/shared/types';
 import type { FeedbackResponse, FeedbackSubmission } from '@/shared/feedbackTypes';
 import { FEEDBACK_ACK_TIMEOUT_MS } from '@/shared/constants';
 import { useGameStore } from '../stores/gameStore';
@@ -80,6 +80,10 @@ export function useSocket() {
     roomCode,
     playerId,
   } = useGameStore();
+
+  /** Matchmaking state */
+  const [queueStatus, setQueueStatus] = useState<{ waiting: number; position: number; estimatedWaitMs: number } | null>(null);
+  const [matchFound, setMatchFound] = useState<{ roomCode: string; playerId: string; sessionToken: string; gameMode: string } | null>(null);
 
   useEffect(() => {
     const socket = socketRef.current;
@@ -258,6 +262,17 @@ export function useSocket() {
     socket.on('reaction:fired', onReactionFired);
     socket.on('server:stats', onServerStats);
 
+    // Matchmaking listeners
+    const onQueueStatus = (data: { waiting: number; position: number; estimatedWaitMs: number }) => {
+      setQueueStatus(data);
+    };
+    const onMatchFound = (data: { roomCode: string; playerId: string; sessionToken: string; gameMode: string }) => {
+      setMatchFound(data);
+    };
+
+    socket.on('matchmaking:queue_status', onQueueStatus);
+    socket.on('matchmaking:match_found', onMatchFound);
+
     return () => {
       errorTimers.forEach(clearTimeout);
       socket.off('connect', onConnect);
@@ -278,6 +293,8 @@ export function useSocket() {
       socket.off('browser:list', onBrowserList);
       socket.off('reaction:fired', onReactionFired);
       socket.off('server:stats', onServerStats);
+      socket.off('matchmaking:queue_status', onQueueStatus);
+      socket.off('matchmaking:match_found', onMatchFound);
     };
   }, [setConnected, setRoomPlayers, setGameState, setError, addChatMessage, setChatHistory, setChallengeReveal, setPublicRooms, setReaction, setServerStats]);
 
@@ -447,6 +464,41 @@ export function useSocket() {
     socketRef.current.emit('browser:unsubscribe');
   }, []);
 
+  // Matchmaking functions
+  const joinMatchmakingQueue = useCallback((playerName: string, gameMode: GameMode): Promise<{ success: boolean }> => {
+    return withTimeout(new Promise<{ success: boolean }>((resolve, reject) => {
+      socketRef.current.emit('matchmaking:join_queue', { playerName, gameMode, locale: clientLocale() }, (response) => {
+        if (response.success) {
+          resolve({ success: true });
+        } else {
+          reject(new Error(response.error || getT()('errors.join_queue_failed')));
+        }
+      });
+    })).catch((err: Error): { success: boolean } => {
+      setError?.(err.message);
+      return { success: false };
+    });
+  }, [setError]);
+
+  const leaveMatchmakingQueue = useCallback((): Promise<{ success: boolean }> => {
+    return withTimeout(new Promise<{ success: boolean }>((resolve, reject) => {
+      socketRef.current.emit('matchmaking:leave_queue', (response) => {
+        if (response.success) {
+          resolve({ success: true });
+        } else {
+          reject(new Error(response.error || getT()('errors.leave_queue_failed')));
+        }
+      });
+    })).catch((err: Error): { success: boolean } => {
+      setError?.(err.message);
+      return { success: false };
+    });
+  }, [setError]);
+
+  const clearMatchFound = useCallback((): void => {
+    setMatchFound(null);
+  }, []);
+
   return {
     socket: socketRef.current,
     createRoom,
@@ -467,5 +519,10 @@ export function useSocket() {
     subscribeToBrowser,
     unsubscribeFromBrowser,
     sendFeedback,
+    joinMatchmakingQueue,
+    leaveMatchmakingQueue,
+    queueStatus,
+    matchFound,
+    clearMatchFound,
   };
 }

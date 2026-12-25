@@ -91,6 +91,10 @@ const server = {
   invalid_examine: "That Examine can't go ahead.",
   cannot_present_revealed: 'Show a hidden card.',
   moment_passed: 'Too late. That step is over.',
+  invalid_game_mode: 'That game mode is not available',
+  join_queue_failed: 'Could not join the matchmaking queue',
+  leave_queue_failed: 'Could not leave the matchmaking queue',
+  not_in_queue: 'You are not in the matchmaking queue',
   unknown: '',
 } satisfies Record<ServerErrorCode, string>;
 
