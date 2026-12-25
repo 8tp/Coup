@@ -137,6 +137,15 @@ export async function savePackToIndexedDB(
   manifest: PackManifest,
   entries: PackEntry[],
 ): Promise<void> {
+  // Collect all ArrayBuffers BEFORE opening the transaction: IndexedDB
+  // transactions auto-commit when the microtask queue drains, so awaiting
+  // async work mid-transaction causes "The transaction has finished".
+  const storedEntries: StoredEntry[] = [];
+  for (const e of entries) {
+    const ab = await e.blob.arrayBuffer();
+    storedEntries.push({ key: e.key, data: ab, mime: e.blob.type });
+  }
+
   const db = await openDB();
   const tx = db.transaction(STORE_NAME, 'readwrite');
   const store = tx.objectStore(STORE_NAME);
@@ -146,12 +155,6 @@ export async function savePackToIndexedDB(
     req.onsuccess = () => resolve(req.result ? req.result.id : undefined);
     req.onerror = () => resolve(undefined);
   });
-
-  const storedEntries: StoredEntry[] = [];
-  for (const e of entries) {
-    const ab = await e.blob.arrayBuffer();
-    storedEntries.push({ key: e.key, data: ab, mime: e.blob.type });
-  }
 
   if (existing) {
     await new Promise<void>((resolve, reject) => {
