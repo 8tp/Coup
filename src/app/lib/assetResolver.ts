@@ -1,5 +1,5 @@
 import { useResourcePackStore } from '@/app/stores/resourcePackStore';
-import { readPackFromIndexedDB } from '@/app/lib/resourcePackLoader';
+import { readPackFromIndexedDB, type PackEntry } from '@/app/lib/resourcePackLoader';
 
 /** A logical asset key, e.g. "cards.duke", "audio.sfx.cardDeal". */
 export type AssetKey = string;
@@ -69,6 +69,20 @@ function resolveAssetUncached(key: AssetKey): string {
   }
 
   return defaults.get(key) ?? key;
+}
+
+/**
+ * Register pack entries directly into the in-memory override cache, keeping
+ * Blob references alive so object URLs survive GC (Android WebView collects
+ * unreferenced Blobs, breaking their URLs).
+ */
+export async function registerPackEntries(packId: string, entries: PackEntry[]): Promise<void> {
+  const overrides = new Map<AssetKey, { url: string; blob: Blob }>();
+  for (const { key, blob } of entries) {
+    overrides.set(key.toLowerCase(), { url: URL.createObjectURL(blob), blob });
+  }
+  packOverrides.set(packId, overrides);
+  invalidateCache();
 }
 
 /**

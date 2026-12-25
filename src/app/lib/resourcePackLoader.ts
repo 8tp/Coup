@@ -1,7 +1,7 @@
 import JSZip from 'jszip';
 
 import { useResourcePackStore } from '../stores/resourcePackStore';
-import { loadPackOverrides, removePackOverrides } from './assetResolver';
+import { registerPackEntries, loadPackOverrides, removePackOverrides } from './assetResolver';
 
 const DB_NAME = 'coup_resource_packs';
 const DB_VERSION = 1;
@@ -251,10 +251,14 @@ export async function registerPack(
     result = await loadDirectoryPack(source);
   }
 
-  await savePackToIndexedDB(id, result.manifest, result.entries);
+  // Persist to IndexedDB in the background (for app restart recovery).
+  void savePackToIndexedDB(id, result.manifest, result.entries);
+
+  // Populate in-memory overrides directly from fresh entries — keep Blobs
+  // referenced so object URLs don't break on Android WebView GC.
+  await registerPackEntries(id, result.entries);
 
   store.addPack({ id, name, version, source, isZip });
-  await loadPackOverrides(id);
   return true;
 }
 
