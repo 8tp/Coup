@@ -36,7 +36,7 @@ export function ReactionBubble({ playerId }: ReactionBubbleProps) {
       <div className="relative">
         <div className="bg-coup-surface/95 border border-coup-accent/40 rounded-full px-3 py-1 flex items-center gap-1.5 shadow-lg whitespace-nowrap">
           <span className="text-base">{reaction.emoji}</span>
-          <span className="text-xs font-medium text-gray-200">{t(`game.reaction.${reaction.id}`)}</span>
+          <span className="text-xs font-medium text-coup-ink-mute">{t(`game.reaction.${reaction.id}`)}</span>
         </div>
         {/* Speech bubble tail */}
         <div className="absolute left-1/2 -translate-x-1/2 -bottom-1.5 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[6px] border-t-coup-accent/40" />

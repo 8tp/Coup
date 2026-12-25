@@ -34,7 +34,7 @@ export function ExamineSelectionPrompt({ gameState }: ExamineSelectionPromptProp
   return (
     <div className="prompt-action">
       <Timer expiresAt={gameState.timerExpiry} />
-      <p className="mb-1 text-center text-lg font-bold text-white">
+      <p className="mb-1 text-center text-lg font-bold text-coup-ink">
         {examiner
           ? t.rich('prompts.showTo', { name: playerName(examiner.name) })
           : t('prompts.showToInquisitor', { character: characterName(t, Character.Inquisitor) })}

@@ -17,51 +17,59 @@ interface AddBotModalProps {
 
 const PERSONALITY_OPTIONS: Array<{
   value: BotPersonality;
-  color: string;
-  bgColor: string;
-  borderColor: string;
+  colorClass: string;
+  bgClass: string;
+  borderClass: string;
+  textLight: boolean;
 }> = [
   {
     value: 'random',
-    color: 'text-purple-400',
-    bgColor: 'bg-purple-500/20',
-    borderColor: 'border-purple-500',
+    colorClass: 'text-coup-duke',
+    bgClass: 'bg-coup-duke/15',
+    borderClass: 'border-coup-duke',
+    textLight: false,
   },
   {
     value: 'aggressive',
-    color: 'text-red-400',
-    bgColor: 'bg-red-500/20',
-    borderColor: 'border-red-500',
+    colorClass: 'text-coup-crimson',
+    bgClass: 'bg-coup-crimson/15',
+    borderClass: 'border-coup-crimson',
+    textLight: false,
   },
   {
     value: 'conservative',
-    color: 'text-green-400',
-    bgColor: 'bg-green-500/20',
-    borderColor: 'border-green-500',
+    colorClass: 'text-coup-ambassador',
+    bgClass: 'bg-coup-ambassador/15',
+    borderClass: 'border-coup-ambassador',
+    textLight: false,
   },
   {
     value: 'vengeful',
-    color: 'text-orange-400',
-    bgColor: 'bg-orange-500/20',
-    borderColor: 'border-orange-500',
+    colorClass: 'text-coup-nb-orange',
+    bgClass: 'bg-coup-nb-orange',
+    borderClass: 'border-coup-nb-orange',
+    textLight: true,
   },
   {
     value: 'deceptive',
-    color: 'text-pink-400',
-    bgColor: 'bg-pink-500/20',
-    borderColor: 'border-pink-500',
+    colorClass: 'text-coup-nb-pink',
+    bgClass: 'bg-coup-nb-pink/15',
+    borderClass: 'border-coup-nb-pink',
+    textLight: false,
   },
   {
     value: 'analytical',
-    color: 'text-blue-400',
-    bgColor: 'bg-blue-500/20',
-    borderColor: 'border-blue-500',
+    colorClass: 'text-coup-nb-blue',
+    bgClass: 'bg-coup-nb-blue/15',
+    borderClass: 'border-coup-nb-blue',
+    textLight: false,
   },
   {
     value: 'optimal',
-    color: 'text-yellow-400',
-    bgColor: 'bg-yellow-500/20',
-    borderColor: 'border-yellow-500',
+    colorClass: 'text-coup-brass',
+    bgClass: 'bg-coup-brass',
+    borderClass: 'border-coup-brass',
+    textLight: true,
   },
 ];
 
@@ -114,7 +122,7 @@ export function AddBotModal({ open, onClose, onAdd, existingNames }: AddBotModal
       <div className="space-y-4">
         {/* Name */}
         <div>
-          <label className="block text-sm text-gray-400 mb-1" htmlFor={nameId}>{t('lobby.botName')}</label>
+          <label className="block text-sm text-coup-ink-mute mb-1" htmlFor={nameId}>{t('lobby.botName')}</label>
           <div className="flex gap-2">
             <input
               id={nameId}
@@ -138,7 +146,7 @@ export function AddBotModal({ open, onClose, onAdd, existingNames }: AddBotModal
 
         {/* Personality Selector */}
         <div>
-          <label className="block text-sm text-gray-400 mb-2">{t('lobby.personality')}</label>
+          <label className="block text-sm text-coup-ink-mute mb-2">{t('lobby.personality')}</label>
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('lobby.personality')}>
             {PERSONALITY_OPTIONS.map(opt => (
               <button
@@ -149,8 +157,8 @@ export function AddBotModal({ open, onClose, onAdd, existingNames }: AddBotModal
                 onClick={() => { haptic(); setPersonality(opt.value); }}
                 className={`min-h-[48px] px-3 rounded border-2 text-start font-bold text-sm transition ${
                   personality === opt.value
-                    ? `${opt.bgColor} ${opt.borderColor} ${opt.color}`
-                    : 'border-coup-line text-gray-300 hover:border-coup-ink-mute'
+                    ? `${opt.bgClass} ${opt.borderClass} ${opt.textLight ? 'text-coup-ink' : opt.colorClass}`
+                    : 'border-coup-line text-coup-ink-mute hover:border-coup-ink-mute'
                 }`}
               >
                 {t(`lobby.personality.${opt.value}`)}
@@ -161,7 +169,7 @@ export function AddBotModal({ open, onClose, onAdd, existingNames }: AddBotModal
         </div>
 
         {error && (
-          <p className="text-red-400 text-sm">{error}</p>
+          <p className="text-coup-crimson text-sm">{error}</p>
         )}
 
         {/* Buttons */}

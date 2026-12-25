@@ -32,8 +32,12 @@ const RULES = [
   { code: 'invalid_request', match: /^Invalid (join data|rejoin data|spectate data|bot data|bot personality|bot|spectator|player|settings|action|target|character|exchange selection|examine influence|examine decision)$/ },
   { code: 'invalid_request', match: 'Player is not a bot' },
   { code: 'already_in_room', match: 'Socket is already a room member' },
+  { code: 'already_in_room', match: 'Already in a room' },
   { code: 'not_in_room', match: 'Not in a room' },
   { code: 'no_game', match: 'No game in progress' },
+  { code: 'invalid_game_mode', match: 'Invalid game mode' },
+  { code: 'join_queue_failed', match: 'Failed to join queue' },
+  { code: 'leave_queue_failed', match: 'Failed to leave queue' },
   { code: 'host_only_start', match: 'Only the host can start the game' },
   { code: 'host_only_rematch', match: 'Only the host can start a rematch' },
   { code: 'host_only', match: /^Only the host can (remove players|remove spectators|add bots|remove bots|change settings)$/ },
@@ -62,6 +66,7 @@ const RULES = [
   { code: 'spectate_unavailable', match: 'Spectating is only available for public live games' },
   { code: 'too_many_spectators', match: 'Too many spectators' },
   { code: 'spectator_not_found', match: 'Spectator not found' },
+  { code: 'not_in_queue', match: 'Not in queue' },
 
   // ── Winner predictions (WinnerPredictions) ──
   { code: 'predict_closed', match: 'The game is over, so picks are closed' },

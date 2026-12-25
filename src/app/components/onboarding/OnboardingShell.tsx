@@ -1,5 +1,6 @@
 'use client';
 
+import { X } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { haptic } from '../../utils/haptic';
@@ -177,9 +178,7 @@ export function OnboardingShell({
             })}
           </ol>
           <button type="button" className="court-icon-btn onb-close" aria-label={t('tutorial.shell.close', { title })} onClick={() => { haptic(); onClose(); }}>
-            <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4" aria-hidden="true">
-              <path d="M5.3 4 10 8.6 14.7 4 16 5.3 11.4 10l4.6 4.7-1.3 1.3-4.7-4.6L5.3 16 4 14.7 8.6 10 4 5.3z" />
-            </svg>
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </header>
 

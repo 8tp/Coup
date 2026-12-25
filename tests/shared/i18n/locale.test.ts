@@ -158,7 +158,7 @@ describe('the pre-paint script', () => {
 
 describe('registry', () => {
   it('names every shipped language in itself, with Hindi as हिन्दी', () => {
-    expect(SHIPPED_LOCALES).toEqual(['en', 'hi', 'pt-BR', 'es', 'ar', 'zh-Hans', 'vi']);
+    expect(SHIPPED_LOCALES).toEqual(['en', 'hi', 'pt-BR', 'es', 'ar', 'fa', 'zh-Hans', 'vi']);
     expect(LOCALES.hi.nativeName).toBe('हिन्दी');
     expect(LOCALES.ar.dir).toBe('rtl');
   });

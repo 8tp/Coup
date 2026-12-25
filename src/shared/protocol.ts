@@ -1,5 +1,5 @@
 import { FeedbackResponse, FeedbackSubmission } from './feedbackTypes';
-import { ActionType, BotPersonality, ChallengeRevealEvent, Character, ChatMessage, ClientGameState, ClientRoomPlayer, ClientSpectator, Faction, PublicRoomInfo, ReactionEvent, RoomOrigin, RoomSettings } from './types';
+import { ActionType, BotPersonality, ChallengeRevealEvent, Character, ChatMessage, ClientGameState, ClientRoomPlayer, ClientSpectator, Faction, GameMode, PublicRoomInfo, ReactionEvent, RoomOrigin, RoomSettings } from './types';
 import type { Locale } from './i18n/locales';
 import type { ServerErrorCode, ServerErrorParams } from './i18n/serverErrors';
 
@@ -89,6 +89,10 @@ export interface ClientToServerEvents {
 
   // Reconnection
   'room:rejoin': (data: { roomCode: string; playerId: string; sessionToken?: string }, callback: (response: RoomResponse) => void) => void;
+
+  // Matchmaking
+  'matchmaking:join_queue': (data: { playerName: string; gameMode: GameMode; locale?: Locale }, callback: (response: { success: boolean } & AckError) => void) => void;
+  'matchmaking:leave_queue': (callback: (response: { success: boolean } & AckError) => void) => void;
 }
 
 // ─── Server → Client Events ───
@@ -107,6 +111,10 @@ export interface ServerToClientEvents {
   'reaction:fired': (data: ReactionEvent) => void;
   'browser:list': (data: { rooms: PublicRoomInfo[] }) => void;
   'server:stats': (data: { playersOnline: number; gamesInProgress: number }) => void;
+
+  // Matchmaking
+  'matchmaking:match_found': (data: { roomCode: string; playerId: string; sessionToken: string; gameMode: GameMode }) => void;
+  'matchmaking:queue_status': (data: { waiting: number; position: number; estimatedWaitMs: number }) => void;
 }
 
 // ─── Response Types ───

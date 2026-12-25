@@ -30,7 +30,7 @@ function tabLabel(t: Translator, tab: Tab): string {
 }
 
 /** `<term>` and `<name>` in rules messages: a rules word set in white. */
-const term = (chunks: ReactNode) => <span className="text-white font-medium">{chunks}</span>;
+const term = (chunks: ReactNode) => <span className="text-coup-ink font-medium">{chunks}</span>;
 /** `<inq>`: the Inquisitor's teal. */
 const inq = (chunks: ReactNode) => <span className="text-teal-300 font-medium">{chunks}</span>;
 
@@ -136,7 +136,7 @@ function OverviewTab() {
                 href="https://www.amazon.com/Indie-Boards-and-Cards-COU1IBC/dp/B00GDI4HX4"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-coup-accent underline hover:text-white"
+                className="text-coup-accent underline hover:text-coup-ink"
               >
                 {chunks}
               </a>
@@ -207,21 +207,21 @@ function RulesTab() {
             </thead>
             <tbody className="text-xs">
               <tr className="border-b border-coup-line/40">
-                <td className="py-2 pe-3 font-medium text-white">{action(ActionType.Income)}</td>
+                <td className="py-2 pe-3 font-medium text-coup-ink">{action(ActionType.Income)}</td>
                 <td className="py-2 pe-3">{t.number(0)}</td>
                 <td className="py-2 pe-3">{gain(INCOME_COINS)}</td>
                 <td className="py-2 pe-3 text-coup-ink-mute">{DASH}</td>
                 <td className="py-2 text-coup-ink-mute">{DASH}</td>
               </tr>
               <tr className="border-b border-coup-line/40">
-                <td className="py-2 pe-3 font-medium text-white">{action(ActionType.ForeignAid)}</td>
+                <td className="py-2 pe-3 font-medium text-coup-ink">{action(ActionType.ForeignAid)}</td>
                 <td className="py-2 pe-3">{t.number(0)}</td>
                 <td className="py-2 pe-3">{gain(FOREIGN_AID_COINS)}</td>
                 <td className="py-2 pe-3 text-coup-ink-mute">{DASH}</td>
                 <td className="py-2 text-purple-300">{character(Character.Duke)}</td>
               </tr>
               <tr className="border-b border-coup-line/40">
-                <td className="py-2 pe-3 font-medium text-white">{action(ActionType.Coup)}</td>
+                <td className="py-2 pe-3 font-medium text-coup-ink">{action(ActionType.Coup)}</td>
                 <td className="py-2 pe-3">{t.number(COUP_COST)}</td>
                 <td className="py-2 pe-3">{t('rules.effect.loseInfluence', p)}</td>
                 <td className="py-2 pe-3 text-coup-ink-mute">{DASH}</td>

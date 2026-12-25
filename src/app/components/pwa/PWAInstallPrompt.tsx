@@ -64,7 +64,7 @@ export function PWAInstallPrompt() {
       <div className="flex items-center gap-3">
         <img src="/icons/icon-192-v3.png" alt="" className="h-10 w-10 rounded-lg" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-gray-100">{t('home.installTitle')}</p>
+          <p className="text-sm font-bold text-coup-ink-mute">{t('home.installTitle')}</p>
           <p className="text-xs text-gray-400">{t('home.installBody')}</p>
         </div>
         <button
