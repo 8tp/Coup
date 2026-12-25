@@ -34,6 +34,13 @@ export interface PackEntry {
   blob: Blob;
 }
 
+/** In-IndexedDB representation: ArrayBuffer + MIME type (Blob serialization is unreliable on Android). */
+export interface StoredEntry {
+  key: string;
+  data: ArrayBuffer;
+  mime: string;
+}
+
 /** Load a directory-based pack: fetch manifest.json, then each entry file. */
 export async function loadDirectoryPack(
   source: string,
@@ -124,7 +131,7 @@ export async function loadZipPack(zipUrl: string, file?: File | Blob): Promise<{
   return { manifest, entries };
 }
 
-/** Write a pack's manifest + entries to IndexedDB. */
+/** Write a pack's manifest + entries to IndexedDB (stores ArrayBuffer + MIME, not Blob). */
 export async function savePackToIndexedDB(
   id: string,
   manifest: PackManifest,
@@ -140,26 +147,28 @@ export async function savePackToIndexedDB(
     req.onerror = () => resolve(undefined);
   });
 
-  const entryMap: Record<string, Blob> = {};
-  for (const e of entries) entryMap[e.key] = e.blob;
+  const storedEntries: StoredEntry[] = [];
+  for (const e of entries) {
+    const ab = await e.blob.arrayBuffer();
+    storedEntries.push({ key: e.key, data: ab, mime: e.blob.type });
+  }
 
   if (existing) {
-    // Update existing entry instead of skipping.
     await new Promise<void>((resolve, reject) => {
-      const req = store.put({ id, name: manifest.name, version: manifest.version, entries: entryMap });
+      const req = store.put({ id, name: manifest.name, version: manifest.version, entries: storedEntries });
       req.onsuccess = () => resolve();
       req.onerror = () => reject(req.error);
     });
   } else {
     await new Promise<void>((resolve, reject) => {
-      const req = store.add({ id, name: manifest.name, version: manifest.version, entries: entryMap });
+      const req = store.add({ id, name: manifest.name, version: manifest.version, entries: storedEntries });
       req.onsuccess = () => resolve();
       req.onerror = () => reject(req.error);
     });
   }
 }
 
-/** Read a pack's entries from IndexedDB. */
+/** Read a pack's entries from IndexedDB (reconstructs Blobs from ArrayBuffer + MIME). */
 export async function readPackFromIndexedDB(id: string): Promise<Map<string, Blob> | null> {
   const db = await openDB();
   const tx = db.transaction(STORE_NAME, 'readonly');
@@ -174,7 +183,12 @@ export async function readPackFromIndexedDB(id: string): Promise<Map<string, Blo
 
   const entries = new Map<string, Blob>();
   const storedEntries = result.entries;
-  if (storedEntries instanceof Map) {
+  if (Array.isArray(storedEntries)) {
+    for (const e of storedEntries as StoredEntry[]) {
+      const blob = new Blob([e.data], { type: e.mime });
+      entries.set(e.key, blob);
+    }
+  } else if (storedEntries instanceof Map) {
     for (const [key, blob] of storedEntries.entries()) {
       entries.set(key, blob as Blob);
     }
