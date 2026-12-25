@@ -8,11 +8,11 @@ export type AssetKey = string;
 const defaults = new Map<AssetKey, string>();
 
 /**
- * In-memory pack overrides: packId -> Map<AssetKey, blob URL>.
- * Populated when a pack is loaded (from IndexedDB) or registered.
- * The synchronous `resolveAsset` reads from here because IndexedDB is async.
+ * In-memory pack overrides: packId -> Map<AssetKey, { url, blob }>.
+ * The Blob is kept referenced so its object URL stays valid (Android WebView
+ * GCs unreferenced Blobs, breaking their URLs).
  */
-const packOverrides = new Map<string, Map<AssetKey, string>>();
+const packOverrides = new Map<string, Map<AssetKey, { url: string; blob: Blob }>>();
 
 /** Cache of resolved URLs: key -> resolved URL. Invalidated when packs change. */
 const cache = new Map<AssetKey, string>();
@@ -64,7 +64,7 @@ function resolveAssetUncached(key: AssetKey): string {
   for (const packId of order) {
     const overrides = packOverrides.get(packId);
     if (overrides?.has(key)) {
-      return overrides.get(key)!;
+      return overrides.get(key)!.url;
     }
   }
 
@@ -78,16 +78,22 @@ function resolveAssetUncached(key: AssetKey): string {
 export async function loadPackOverrides(packId: string): Promise<void> {
   const entries = await readPackFromIndexedDB(packId);
   if (!entries) return;
-  const overrides = new Map<AssetKey, string>();
+  const overrides = new Map<AssetKey, { url: string; blob: Blob }>();
   for (const [key, blob] of entries.entries()) {
-    overrides.set(key.toLowerCase(), URL.createObjectURL(blob));
+    overrides.set(key.toLowerCase(), { url: URL.createObjectURL(blob), blob });
   }
   packOverrides.set(packId, overrides);
   invalidateCache();
 }
 
-/** Remove a pack's overrides from the in-memory cache. */
+/** Remove a pack's overrides from the in-memory cache, revoking blob URLs. */
 export function removePackOverrides(packId: string): void {
+  const overrides = packOverrides.get(packId);
+  if (overrides) {
+    for (const { url } of overrides.values()) {
+      URL.revokeObjectURL(url);
+    }
+  }
   packOverrides.delete(packId);
   invalidateCache();
 }
@@ -122,7 +128,7 @@ export async function resolveAssetAsync(key: AssetKey): Promise<string> {
       overrides = packOverrides.get(packId);
     }
     if (overrides?.has(normalizedKey)) {
-      return overrides.get(normalizedKey)!;
+      return overrides.get(normalizedKey)!.url;
     }
   }
 
