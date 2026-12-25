@@ -39,7 +39,7 @@ app.prepare().then(() => {
     cors: {
       origin: dev ? '*' : (process.env.CORS_ORIGIN || false),
     },
-    pingInterval: 25000,
+    pingInterval: 5000,
     pingTimeout: 20000,
   });
 
