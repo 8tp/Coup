@@ -8,11 +8,11 @@ export type AssetKey = string;
 const defaults = new Map<AssetKey, string>();
 
 /**
- * In-memory pack overrides: packId -> Map<AssetKey, { url, blob }>.
- * The Blob is kept referenced so its object URL stays valid (Android WebView
- * GCs unreferenced Blobs, breaking their URLs).
+ * In-memory pack overrides: packId -> Map<AssetKey, data URL>.
+ * Data URLs are self-contained base64 strings — no Blob references to GC,
+ * works reliably on Android WebView where blob URLs can break.
  */
-const packOverrides = new Map<string, Map<AssetKey, { url: string; blob: Blob }>>();
+const packOverrides = new Map<string, Map<AssetKey, string>>();
 
 /** Cache of resolved URLs: key -> resolved URL. Invalidated when packs change. */
 const cache = new Map<AssetKey, string>();
@@ -64,50 +64,51 @@ function resolveAssetUncached(key: AssetKey): string {
   for (const packId of order) {
     const overrides = packOverrides.get(packId);
     if (overrides?.has(key)) {
-      return overrides.get(key)!.url;
+      return overrides.get(key)!;
     }
   }
 
   return defaults.get(key) ?? key;
 }
 
+/** Convert a Blob to a data URL (base64). Works on every platform including Android WebView. */
+async function blobToDataUrl(blob: Blob): Promise<string> {
+  const ab = await blob.arrayBuffer();
+  const bytes = new Uint8Array(ab);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return `data:${blob.type};base64,${btoa(binary)}`;
+}
+
 /**
- * Register pack entries directly into the in-memory override cache, keeping
- * Blob references alive so object URLs survive GC (Android WebView collects
- * unreferenced Blobs, breaking their URLs).
+ * Register pack entries directly into the in-memory override cache using
+ * data URLs. No Blob references or object URLs — works on Android WebView.
  */
 export async function registerPackEntries(packId: string, entries: PackEntry[]): Promise<void> {
-  const overrides = new Map<AssetKey, { url: string; blob: Blob }>();
+  const overrides = new Map<AssetKey, string>();
   for (const { key, blob } of entries) {
-    overrides.set(key.toLowerCase(), { url: URL.createObjectURL(blob), blob });
+    overrides.set(key.toLowerCase(), await blobToDataUrl(blob));
   }
   packOverrides.set(packId, overrides);
   invalidateCache();
 }
 
-/**
- * Load a pack's entries from IndexedDB into the in-memory override cache.
- * Creates blob URLs for each entry. Call this when a pack is loaded/registered.
- */
+/** Load a pack's entries from IndexedDB into the in-memory override cache. */
 export async function loadPackOverrides(packId: string): Promise<void> {
   const entries = await readPackFromIndexedDB(packId);
   if (!entries) return;
-  const overrides = new Map<AssetKey, { url: string; blob: Blob }>();
+  const overrides = new Map<AssetKey, string>();
   for (const [key, blob] of entries.entries()) {
-    overrides.set(key.toLowerCase(), { url: URL.createObjectURL(blob), blob });
+    overrides.set(key.toLowerCase(), await blobToDataUrl(blob));
   }
   packOverrides.set(packId, overrides);
   invalidateCache();
 }
 
-/** Remove a pack's overrides from the in-memory cache, revoking blob URLs. */
+/** Remove a pack's overrides from the in-memory cache. */
 export function removePackOverrides(packId: string): void {
-  const overrides = packOverrides.get(packId);
-  if (overrides) {
-    for (const { url } of overrides.values()) {
-      URL.revokeObjectURL(url);
-    }
-  }
   packOverrides.delete(packId);
   invalidateCache();
 }
@@ -142,7 +143,7 @@ export async function resolveAssetAsync(key: AssetKey): Promise<string> {
       overrides = packOverrides.get(packId);
     }
     if (overrides?.has(normalizedKey)) {
-      return overrides.get(normalizedKey)!.url;
+      return overrides.get(normalizedKey)!;
     }
   }
 
