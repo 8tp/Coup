@@ -312,7 +312,7 @@ export function SettingsModal({ open, onClose, onOpenTutorial, onPracticeBot, pr
                   void (async () => {
                     try {
                       const { registerPack } = await import('../../lib/resourcePackLoader');
-                      const ok = await registerPack(id, file.name.replace(/\.zip$/i, ''), '1.0.0', url, true);
+                      const ok = await registerPack(id, file.name.replace(/\.zip$/i, ''), '1.0.0', url, true, file);
                       if (!ok) {
                         setImportError('یک پک با همین شناسه قبلاً اضافه شده است');
                         return;

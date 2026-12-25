@@ -64,12 +64,16 @@ export async function loadDirectoryPack(
 }
 
 /** Load a .zip pack: fetch the zip, parse with JSZip, extract manifest + entries. */
-export async function loadZipPack(zipUrl: string): Promise<{ manifest: PackManifest; entries: PackEntry[] }> {
+export async function loadZipPack(zipUrl: string, file?: File | Blob): Promise<{ manifest: PackManifest; entries: PackEntry[] }> {
   let zipData: ArrayBuffer;
   try {
-    const res = await fetch(zipUrl);
-    if (!res.ok) throw new Error(`Zip fetch failed: ${res.status}`);
-    zipData = await res.arrayBuffer();
+    if (file) {
+      zipData = await file.arrayBuffer();
+    } else {
+      const res = await fetch(zipUrl);
+      if (!res.ok) throw new Error(`Zip fetch failed: ${res.status}`);
+      zipData = await res.arrayBuffer();
+    }
   } catch (err) {
     throw new Error(`Failed to fetch zip: ${err instanceof Error ? err.message : String(err)}`);
   }
@@ -204,13 +208,14 @@ export async function registerPack(
   version: string,
   source: string,
   isZip: boolean,
+  file?: File | Blob,
 ): Promise<boolean> {
   const store = useResourcePackStore.getState();
   if (store.packs.some((p) => p.id === id)) return false;
 
   let result: { manifest: PackManifest; entries: PackEntry[] };
   if (isZip) {
-    result = await loadZipPack(source);
+    result = await loadZipPack(source, file);
   } else {
     result = await loadDirectoryPack(source);
   }
