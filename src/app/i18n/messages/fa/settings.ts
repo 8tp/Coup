@@ -21,7 +21,7 @@ const settings = {
   coachedBots: 'با مربی · {count, plural, one {# بات} other {# بات}}',
   help: 'کمک و بازخورد',
   feedbackOpen: 'گزارش خطا یا ارائه ایده',
-  githubIssue: 'باز کردن بلاغ GitHub',
+  githubIssue: 'بازکردن GitHub Issues',
 
   // ── Table hints ──
   tableHints: 'نکات میز',
