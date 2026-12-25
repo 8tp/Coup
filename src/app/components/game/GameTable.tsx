@@ -1,5 +1,6 @@
 'use client';
 
+import { HelpCircle, LogOut, MessageSquareText, Settings, Volume2, VolumeX, X } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ActionType, ChallengeRevealEvent, Character, ChatMessage, ClientGameState, ClientInfluence, ClientPlayerState, Faction, GameMode, TargetingPublication, TurnPhase } from '@/shared/types';
 import { PlayerSeat } from './PlayerSeat';
@@ -1090,9 +1091,7 @@ export function GameTable({ gameState, chatMessages, onSendChat, onSendReaction,
             aria-label={unreadChat > 0 ? t('game.logAndChatUnread', { count: unreadChat }) : t('game.logAndChat')}
           >
             {/* Lines of text, short line last: mirrors with the text in right to left. */}
-            <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4 rtl:-scale-x-100" aria-hidden="true">
-              <path d="M3 4h14v2H3zM3 9h14v2H3zM3 14h9v2H3z" />
-            </svg>
+            <MessageSquareText className="w-5 h-5 rtl:-scale-x-100" aria-hidden="true" />
             {unreadChat > 0 && <span className="court-badge figure">{unreadChat > 9 ? t('game.unreadMany') : t.number(unreadChat)}</span>}
           </button>
           <button
@@ -1102,7 +1101,7 @@ export function GameTable({ gameState, chatMessages, onSendChat, onSendReaction,
             aria-label={isMuted ? t('game.unmuteSound') : t('game.muteSound')}
             aria-pressed={isMuted}
           >
-            {isMuted ? <SpeakerMutedGlyph size={16} /> : <SpeakerGlyph size={16} />}
+            {isMuted ? <VolumeX className="w-5 h-5" aria-hidden="true" /> : <Volume2 className="w-5 h-5" aria-hidden="true" />}
           </button>
           <span className="court-react-header">
             <ReactionPicker onReact={onSendReaction} disabled={!canReact} />
@@ -1113,9 +1112,7 @@ export function GameTable({ gameState, chatMessages, onSendChat, onSendReaction,
             title={t('game.settings')}
             aria-label={t('game.settings')}
           >
-            <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4" aria-hidden="true">
-              <path fillRule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />
-            </svg>
+            <Settings className="w-5 h-5" aria-hidden="true" />
           </button>
           <button
             onClick={() => { haptic(); setShowRules(true); }}
@@ -1123,8 +1120,18 @@ export function GameTable({ gameState, chatMessages, onSendChat, onSendReaction,
             title={t('game.howToPlay')}
             aria-label={t('game.howToPlay')}
           >
-            ?
+            <HelpCircle className="w-5 h-5" aria-hidden="true" />
           </button>
+          {onLeaveTable && (
+            <button
+              onClick={() => { haptic(); onLeaveTable(); }}
+              className="court-icon-btn"
+              title={t('game.watch.leave')}
+              aria-label={t('game.watch.leave')}
+            >
+              <LogOut className="w-5 h-5" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </header>
 
@@ -1260,9 +1267,7 @@ export function GameTable({ gameState, chatMessages, onSendChat, onSendReaction,
         <div className="court-drawer-head">
           <span className="type-display">{t('game.drawerTitle')}</span>
           <button className="court-icon-btn" onClick={() => setLogOpen(false)} aria-label={t('game.closeLog')}>
-            <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4" aria-hidden="true">
-              <path d="M5.3 4 10 8.6 14.7 4 16 5.3 11.4 10l4.6 4.7-1.3 1.3-4.7-4.6L5.3 16 4 14.7 8.6 10 4 5.3z" />
-            </svg>
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
         <DrawerMuteList players={gameState.players.filter(p => p.id !== gameState.myId)} />

@@ -59,7 +59,7 @@ export function StatsModal({ open, onClose }: StatsModalProps) {
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-bold">{t('stats.title')}</h2>
         <button
-          className="text-coup-ink-mute hover:text-white text-2xl leading-none px-1"
+          className="text-coup-ink-mute hover:text-coup-ink text-2xl leading-none px-1"
           aria-label={t('common.close')}
           onClick={() => { haptic(); onClose(); }}
         >

@@ -38,6 +38,7 @@ interface SettingsStore {
    */
   locale: Locale | null;
   setLocale: (locale: Locale | null) => void;
+
 }
 
 function readSavedLocale(): Locale | null {
@@ -162,4 +163,6 @@ export const useSettingsStore = create<SettingsStore>((set) => ({
     }
     set({ locale });
   },
+
 }));
+

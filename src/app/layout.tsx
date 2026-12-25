@@ -6,6 +6,7 @@ import {
   GAME_PREFETCH_IMAGES,
 } from './utils/assets';
 import { PWAInstallPrompt } from './components/pwa/PWAInstallPrompt';
+import { PackGate } from './components/PackGate';
 import { I18nBootstrap } from './i18n/I18nBootstrap';
 import { LocaleHtml } from './i18n/LocaleHtml';
 import { localeTables } from './i18n/runtime';
@@ -169,9 +170,9 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-coup-bg text-white min-h-screen">
+      <body className="bg-coup-bg text-coup-ink min-h-screen" style={{ '--menu-bg-wide': 'none', '--menu-bg-tall': 'none' } as any}>
         <I18nBootstrap />
-        {children}
+        <PackGate>{children}</PackGate>
         <RootLandingContent />
         <PWAInstallPrompt />
       </body>

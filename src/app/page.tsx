@@ -7,7 +7,6 @@ import { useGameStore } from './stores/gameStore';
 import { CoupLogo } from './components/icons';
 import { HowToPlay } from './components/home/HowToPlay';
 import { LearnSheet } from './components/home/LearnSheet';
-import { QuickPlaySheet } from './components/quickplay/QuickPlaySheet';
 import { SettingsModal } from './components/settings/SettingsModal';
 import { StatsModal } from './components/stats/StatsModal';
 import { Tutorial } from './components/tutorial/Tutorial';
@@ -66,7 +65,6 @@ function HomeContent() {
   const [showTutorial, setShowTutorial] = useState(false);
   const [showPracticeSetup, setShowPracticeSetup] = useState(false);
   const [showLearn, setShowLearn] = useState(false);
-  const [showQuickPlay, setShowQuickPlay] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   // Stable, so the sheet's focus trap isn't torn down on every re-render.
   const closeLearn = useCallback(() => setShowLearn(false), []);
@@ -391,10 +389,6 @@ function HomeContent() {
                 <span className="menu-play-sub">{t('home.playVsBotsSub', { count: QUICK_PLAY_BOT_COUNT })}</span>
               </button>
 
-              <button className="btn-secondary menu-play" onClick={() => { haptic(); setShowQuickPlay(true); }} disabled={loading}>
-                {t('home.quickPlay')}
-              </button>
-
               <div className="menu-split">
                 <button
                   className={`btn-secondary ${mode === 'create' ? 'is-open' : ''}`}
@@ -566,10 +560,6 @@ function HomeContent() {
         loading={loading}
       />
       <StatsModal open={showStats} onClose={() => setShowStats(false)} />
-      <QuickPlaySheet
-        open={showQuickPlay}
-        onClose={() => { setShowQuickPlay(false); }}
-      />
     </div>
   );
 }

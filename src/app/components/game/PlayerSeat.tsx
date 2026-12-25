@@ -1,5 +1,6 @@
 'use client';
 
+import { VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ClientPlayerState, Faction } from '@/shared/types';
 import { CardFace, FLIGHT_VARS_RESET } from './CardFace';
@@ -166,10 +167,7 @@ export function PlayerSeat({
             toggleMutedPlayer(player.id);
           }}
         >
-          <svg viewBox="0 0 20 20" fill="currentColor" className="w-3 h-3" aria-hidden="true">
-            <path d="M4 8.5a1 1 0 011-1h2.1l3.2-2.7A1 1 0 0112 5.6v8.8a1 1 0 01-1.7.7l-3.2-2.6H5a1 1 0 01-1-1v-3z" />
-            <path d="M14.2 7.2a.8.8 0 011.1 0L16.5 8.4l1.2-1.2a.8.8 0 111.1 1.1L17.6 9.5l1.2 1.2a.8.8 0 11-1.1 1.1l-1.2-1.2-1.2 1.2a.8.8 0 01-1.1-1.1l1.2-1.2-1.2-1.2a.8.8 0 010-1.1z" />
-          </svg>
+          <VolumeX className="w-3 h-3" aria-hidden="true" />
         </button>
       )}
 

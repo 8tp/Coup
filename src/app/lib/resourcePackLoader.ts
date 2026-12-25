@@ -31,7 +31,10 @@ export interface PackManifest {
 
 export interface PackEntry {
   key: string;
-  blob: Blob;
+  /** File URL for directory (built-in) packs served from the server. */
+  url?: string;
+  /** Blob for user-uploaded zip packs (converted to data URLs). */
+  blob?: Blob;
 }
 
 /** In-IndexedDB representation: ArrayBuffer + MIME type (Blob serialization is unreliable on Android). */
@@ -57,16 +60,10 @@ export async function loadDirectoryPack(
 
   const entries: PackEntry[] = [];
   for (const [key, relPath] of Object.entries(manifest.assets)) {
-    try {
-      const res = await fetch(base + relPath);
-      if (!res.ok) continue;
-      const blob = await res.blob();
-      entries.push({ key, blob });
-    } catch {
-      // Skip entries that fail to fetch.
-    }
+    // Directory packs are served as regular file URLs — no base64 data URLs
+    // (which are far too large for CSS background-image on large images).
+    entries.push({ key, url: base + relPath });
   }
-
   return { manifest, entries };
 }
 
@@ -142,8 +139,8 @@ export async function savePackToIndexedDB(
   // async work mid-transaction causes "The transaction has finished".
   const storedEntries: StoredEntry[] = [];
   for (const e of entries) {
-    const ab = await e.blob.arrayBuffer();
-    storedEntries.push({ key: e.key, data: ab, mime: e.blob.type });
+    const ab = await e.blob!.arrayBuffer();
+    storedEntries.push({ key: e.key, data: ab, mime: e.blob!.type });
   }
 
   const db = await openDB();
@@ -241,9 +238,6 @@ export async function registerPack(
   isZip: boolean,
   file?: File | Blob,
 ): Promise<boolean> {
-  const store = useResourcePackStore.getState();
-  if (store.packs.some((p) => p.id === id)) return false;
-
   let result: { manifest: PackManifest; entries: PackEntry[] };
   if (isZip) {
     result = await loadZipPack(source, file);
@@ -251,14 +245,36 @@ export async function registerPack(
     result = await loadDirectoryPack(source);
   }
 
-  // Persist to IndexedDB in the background (for app restart recovery).
-  void savePackToIndexedDB(id, result.manifest, result.entries);
+  const store = useResourcePackStore.getState();
+  if (store.packs.some((p) => p.id === id)) {
+    // Update name/version from manifest for already-registered packs.
+    useResourcePackStore.setState((st) => ({
+      packs: st.packs.map((p) => (p.id === id ? { ...p, name: result.manifest.name, version: result.manifest.version } : p)),
+    }));
+    await registerPackEntries(id, result.entries);
+    return false;
+  }
+
+  // Persist user-uploaded zip packs to IndexedDB for app restart recovery.
+  // Built-in directory packs (e.g. the example pack) are re-fetched fresh from
+  // the server on every load and must NOT shadow the live manifest.
+  if (isZip) {
+    void savePackToIndexedDB(id, result.manifest, result.entries);
+  } else {
+    // Drop any previously persisted copy of a built-in pack so IndexedDB
+    // never serves stale assets over a live server fetch.
+    void (async () => {
+      const db = await openDB();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(id);
+    })();
+  }
 
   // Populate in-memory overrides directly from fresh entries — keep Blobs
   // referenced so object URLs don't break on Android WebView GC.
   await registerPackEntries(id, result.entries);
 
-  store.addPack({ id, name, version, source, isZip });
+  store.addPack({ id, name: result.manifest.name, version: result.manifest.version, source, isZip });
   return true;
 }
 

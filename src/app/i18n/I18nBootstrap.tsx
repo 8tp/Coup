@@ -7,8 +7,10 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useT } from './react';
 import { activateLocale, LANDING_LOCALES, landingPathFor, resolvePreferredLocale, setLandingSession } from './runtime';
-import { registerAssetDefaults } from '../utils/assets';
-import { loadAllPackOverrides } from '../lib/assetResolver';
+import { registerAssetDefaults, MENU_BACKGROUND_WIDE_ART, MENU_BACKGROUND_TALL_ART } from '../utils/assets';
+import { loadAllPackOverrides, invalidateCache } from '../lib/assetResolver';
+import { registerPack } from '../lib/resourcePackLoader';
+import { useResourcePackStore } from '../stores/resourcePackStore';
 
 /**
  * Mounted once in the root layout. Renders nothing.
@@ -32,13 +34,38 @@ export function I18nBootstrap() {
   const router = useRouter();
   const started = useRef(false);
   const t = useT();
+  const packsReady = useResourcePackStore((st) => st.packsReady);
+  const setPacksReady = useResourcePackStore((st) => st.setPacksReady);
 
   // Register default asset URLs with the resource-pack resolver so packs can override them.
   registerAssetDefaults();
-  // Load pack entries from IndexedDB into the resolver's in-memory cache.
+
+  // Load pack overrides and register the built-in pack BEFORE anything renders,
+  // so there is no flash of default assets followed by pack assets.
   useEffect(() => {
-    void loadAllPackOverrides();
+    void (async () => {
+      await loadAllPackOverrides();
+      await registerPack(
+        'coup-example-low',
+        'Modern Resource Pack',
+        '1.0.0',
+        '/resource-packs/low',
+        false,
+      );
+      invalidateCache();
+      setPacksReady(true);
+    })();
   }, []);
+
+  // Once packs are ready, apply pack-aware menu backgrounds (CSS can't read the resolver).
+  const revision = useResourcePackStore((st) => st.revision);
+  const active = useResourcePackStore((st) => st.active);
+  useEffect(() => {
+    if (!packsReady) return;
+    const body = document.body;
+    body.style.setProperty('--menu-bg-wide', `url(${MENU_BACKGROUND_WIDE_ART()})`);
+    body.style.setProperty('--menu-bg-tall', `url(${MENU_BACKGROUND_TALL_ART()})`);
+  }, [revision, active, packsReady]);
 
   // The tab title in the reader's language on `/`, the lobby and the other
   // app routes, which all carry the English landing page's metadata. A

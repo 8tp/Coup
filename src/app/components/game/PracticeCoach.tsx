@@ -1,5 +1,6 @@
 'use client';
 
+import { ChevronDown } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ClientGameState } from '@/shared/types';
 import {
@@ -291,9 +292,7 @@ export function PracticeCoach({ gameState, onOpenRules }: PracticeCoachProps) {
               onClick={() => { haptic(); setExpandedTip(expanded ? null : visibleTip.id); }}
             >
               <CoachLine t={t} line={visibleTip.title} />
-              <svg viewBox="0 0 20 20" fill="currentColor" className="coach-expand-chevron" aria-hidden="true">
-                <path d="M5.3 7.3 10 12l4.7-4.7 1.4 1.4L10 14.8 3.9 8.7z" />
-              </svg>
+              <ChevronDown className="coach-expand-chevron" aria-hidden="true" />
             </button>
           ) : <CoachLine t={t} line={visibleTip.title} />}
         </p>

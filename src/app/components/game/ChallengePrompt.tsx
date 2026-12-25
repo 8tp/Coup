@@ -201,7 +201,7 @@ export function ChallengePrompt({ gameState }: ChallengePromptProps) {
   if (canBlock) {
     return (
       <div className={isAssassination ? 'prompt-urgent' : 'prompt-action'}>
-        <p className={`prompt-claim text-center font-bold mb-1 ${isAssassination ? 'text-red-300' : 'text-white'}`}>
+        <p className={`prompt-claim text-center font-bold mb-1 ${isAssassination ? 'text-red-300' : 'text-coup-ink'}`}>
           {aimedAtYou(t, pendingAction, actorName)}
         </p>
         <p className="prompt-hint text-center text-gray-400 text-xs mb-2">{blockHint(t, pendingAction.type, blockers)}</p>
@@ -231,7 +231,7 @@ export function ChallengePrompt({ gameState }: ChallengePromptProps) {
 
   return (
     <div className="prompt-action">
-      <p className="prompt-claim text-center text-white font-bold mb-1">
+      <p className="prompt-claim text-center text-coup-ink font-bold mb-1">
         {actionDesc}
       </p>
       <p className="prompt-hint text-center text-gray-400 text-xs mb-2">

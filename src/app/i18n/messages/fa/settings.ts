@@ -35,6 +35,10 @@ const settings = {
   addPack: 'افزودن بسته (.zip)',
   packLoaded: 'بارگذاری شده',
   packLoading: 'در حال بارگذاری',
+  moveUp: 'بالا',
+  moveDown: 'پایین',
+  packEnabled: 'فعال',
+  packDisabled: 'غیرفعال',
 } satisfies Record<string, string>;
 
 export default settings;

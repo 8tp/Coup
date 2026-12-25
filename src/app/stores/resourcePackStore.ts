@@ -1,6 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
+import { invalidateCache } from '../lib/assetResolver';
 import { persist } from 'zustand/middleware';
 
 export interface ResourcePack {
@@ -13,6 +14,8 @@ export interface ResourcePack {
   isZip: boolean;
   /** Whether the pack's manifest and entries have been loaded into IndexedDB. */
   loaded: boolean;
+  /** Whether this pack is currently enabled (overrides apply when active && enabled). */
+  enabled: boolean;
 }
 
 export interface ResourcePackState {
@@ -20,11 +23,16 @@ export interface ResourcePackState {
   /** Pack IDs in priority order: first = highest priority. */
   order: string[];
   active: boolean;
+  /** Whether pack overrides have finished loading (blocks render until true). */
+  packsReady: boolean;
   revision: number;
-  addPack: (pack: Omit<ResourcePack, 'loaded'>) => void;  removePack: (id: string) => void;
+  addPack: (pack: Omit<ResourcePack, 'loaded' | 'enabled'>) => void;
+  removePack: (id: string) => void;
   reorder: (ids: string[]) => void;
   setActive: (active: boolean) => void;
   setLoaded: (id: string, loaded: boolean) => void;
+  setPacksReady: (ready: boolean) => void;
+  togglePack: (id: string) => void;
 }
 
 const STORAGE_KEY = 'coup_resource_packs';
@@ -52,11 +60,12 @@ function saveOrder(ids: string[]): void {
 }
 
 function readSavedActive(): boolean {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined') return true;
   try {
-    return localStorage.getItem('coup_resource_packs_active') === 'true';
+    // Resource packs are on by default; only off if explicitly saved as false.
+    return localStorage.getItem('coup_resource_packs_active') !== 'false';
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -66,12 +75,13 @@ export const useResourcePackStore = create<ResourcePackState>()(
       packs: [],
       order: readSavedOrder(),
       active: readSavedActive(),
+      packsReady: false,
       revision: 0,
 
       addPack: (pack) =>
         set((state) => {
           if (state.packs.some((p) => p.id === pack.id)) return state;
-          const newPacks = [...state.packs, { ...pack, loaded: false }];
+          const newPacks = [...state.packs, { ...pack, loaded: false, enabled: true }];
           const newOrder = [...state.order, pack.id];
           saveOrder(newOrder);
           return { packs: newPacks, order: newOrder };
@@ -99,13 +109,29 @@ export const useResourcePackStore = create<ResourcePackState>()(
             // Private mode: choice lasts for this page only.
           }
         }
-        return set({ active });
+        return set((s) => ({ active, revision: s.revision + 1 }));
       },
+
+      setPacksReady: (ready) => set({ packsReady: ready }),
 
       setLoaded: (id, loaded) =>
         set((state) => ({
           packs: state.packs.map((p) => (p.id === id ? { ...p, loaded } : p)),
         })),
+
+      togglePack: (id) =>
+        set((state) => {
+          const packs = state.packs.map((p) => (p.id === id ? { ...p, enabled: !p.enabled } : p));
+          const anyEnabled = packs.some((p) => p.enabled);
+          invalidateCache();
+          if (anyEnabled && !state.active) {
+            if (typeof window !== 'undefined') {
+              try { localStorage.setItem('coup_resource_packs_active', 'true'); } catch {}
+            }
+            return { packs, active: true, revision: state.revision + 1 };
+          }
+          return { packs, revision: state.revision + 1 };
+        }),
     }),
     {
       name: 'coup_resource_pack_state',

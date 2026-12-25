@@ -36,7 +36,7 @@ export function ExaminePrompt({ gameState }: ExaminePromptProps) {
           <CharacterCardBadge character={examineState.revealedCard} />
         </div>
         <div className="examine-text">
-          <p className="text-white font-bold">
+          <p className="text-coup-ink font-bold">
             {t.rich('prompts.examinedCard', { name: playerName(target?.name) })}
           </p>
           <p className="text-gray-400 text-xs">

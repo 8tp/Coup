@@ -41,7 +41,7 @@ export function GameCenterTabs({ log, chatMessages, myId, onSendChat, turnPhase,
   }, [visibleChatMessages.length, activeTab]);
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-coup-bg/60 panel-sunk">
+    <div className="flex-1 min-h-0 flex flex-col bg-coup-surface panel-sunk">
       {/* Tab headers */}
       <div className="flex border-b border-coup-line/70 relative">
         <button

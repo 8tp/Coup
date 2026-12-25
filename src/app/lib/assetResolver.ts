@@ -1,5 +1,5 @@
 import { useResourcePackStore } from '@/app/stores/resourcePackStore';
-import { readPackFromIndexedDB, type PackEntry } from '@/app/lib/resourcePackLoader';
+import { readPackFromIndexedDB, type PackEntry, loadDirectoryPack } from '@/app/lib/resourcePackLoader';
 
 /** A logical asset key, e.g. "cards.duke", "audio.sfx.cardDeal". */
 export type AssetKey = string;
@@ -33,10 +33,15 @@ export function registerDefaults(map: Record<AssetKey, string>): void {
 /** Resolve an asset key to a URL, walking the pack priority stack. */
 export function resolveAsset(key: AssetKey): string {
   const normalizedKey = key.toLowerCase();
+  const state = useResourcePackStore.getState();
+  // When packs are active, always resolve live so late-loaded pack overrides
+  // (fetched asynchronously) are never masked by a stale cached default.
+  if (state.active) {
+    return resolveAssetUncached(normalizedKey);
+  }
   const cached = cache.get(normalizedKey);
   if (cached !== undefined) return cached;
-
-  const url = resolveAssetUncached(normalizedKey);
+  const url = defaults.get(normalizedKey) ?? key;
   cache.set(normalizedKey, url);
   return url;
 }
@@ -56,12 +61,15 @@ export function getDefault(key: AssetKey): string | undefined {
 }
 
 function resolveAssetUncached(key: AssetKey): string {
-  const { order, active } = useResourcePackStore.getState();
+  const { order, active, packs } = useResourcePackStore.getState();
   if (!active || order.length === 0) {
     return defaults.get(key) ?? key;
   }
 
+  const enabledSet = new Set(packs.filter((p) => p.enabled).map((p) => p.id));
   for (const packId of order) {
+    // Skip disabled packs — their overrides must not apply.
+    if (!enabledSet.has(packId)) continue;
     const overrides = packOverrides.get(packId);
     if (overrides?.has(key)) {
       return overrides.get(key)!;
@@ -83,16 +91,18 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
 }
 
 /**
- * Register pack entries directly into the in-memory override cache using
- * data URLs. No Blob references or object URLs — works on Android WebView.
+ * Register pack entries directly into the in-memory override cache.
+ * Directory packs provide file URLs (regular HTTP, small); zip packs provide
+ * blobs which are converted to base64 data URLs. No Blob references are kept.
  */
 export async function registerPackEntries(packId: string, entries: PackEntry[]): Promise<void> {
   const overrides = new Map<AssetKey, string>();
-  for (const { key, blob } of entries) {
-    overrides.set(key.toLowerCase(), await blobToDataUrl(blob));
+  for (const { key, url, blob } of entries) {
+    overrides.set(key.toLowerCase(), url ?? (blob ? await blobToDataUrl(blob) : ''));
   }
   packOverrides.set(packId, overrides);
   invalidateCache();
+  useResourcePackStore.setState((s) => ({ revision: s.revision + 1 }));
 }
 
 /** Load a pack's entries from IndexedDB into the in-memory override cache. */
@@ -105,19 +115,35 @@ export async function loadPackOverrides(packId: string): Promise<void> {
   }
   packOverrides.set(packId, overrides);
   invalidateCache();
+  useResourcePackStore.setState((s) => ({ revision: s.revision + 1 }));
 }
 
 /** Remove a pack's overrides from the in-memory cache. */
 export function removePackOverrides(packId: string): void {
   packOverrides.delete(packId);
   invalidateCache();
+  useResourcePackStore.setState((s) => ({ revision: s.revision + 1 }));
 }
 
 /** Load overrides for all active packs (call on app startup). */
 export async function loadAllPackOverrides(): Promise<void> {
-  const { order } = useResourcePackStore.getState();
-  for (const packId of order) {
-    await loadPackOverrides(packId);
+  const state = useResourcePackStore.getState();
+  // Hydrate persisted zip packs from IndexedDB, and re-fetch directory
+  // (built-in) packs live from the server so the resolver always reflects the
+  // current manifest — a one-time mount fetch can miss entries transiently.
+  for (const packId of state.order) {
+    const pack = state.packs.find((p) => p.id === packId);
+    if (!pack) continue;
+    if (pack.isZip) {
+      await loadPackOverrides(packId);
+    } else {
+      try {
+        const { entries } = await loadDirectoryPack(pack.source);
+        await registerPackEntries(packId, entries);
+      } catch {
+        // Keep any previously loaded overrides if the live fetch fails.
+      }
+    }
   }
   useResourcePackStore.setState((s) => ({ revision: s.revision + 1 }));
 }
