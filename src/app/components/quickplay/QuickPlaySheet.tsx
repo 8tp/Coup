@@ -5,9 +5,8 @@ import { useRouter } from 'next/navigation';
 import { Modal } from '../ui/Modal';
 import { useSocket } from '../../hooks/useSocket';
 import { useGameStore } from '../../stores/gameStore';
-import { useSettingsStore } from '../../stores/settingsStore';
 import { haptic } from '../../utils/haptic';
-import { GameMode, type RoomOrigin } from '@/shared/types';
+import { GameMode } from '@/shared/types';
 import { useT, gameModeName } from '../../i18n';
 
 interface QuickPlaySheetProps {
@@ -20,7 +19,6 @@ export function QuickPlaySheet({ open, onClose }: QuickPlaySheetProps) {
   const router = useRouter();
   const { joinMatchmakingQueue, leaveMatchmakingQueue, queueStatus, matchFound, clearMatchFound } = useSocket();
   const { setError, setRoom, clearRoom } = useGameStore();
-  const setLocale = useSettingsStore(s => s.setLocale);
 
   const [mode, setMode] = useState<GameMode>(GameMode.Classic);
   const [playerName, setPlayerName] = useState('');
@@ -41,10 +39,6 @@ export function QuickPlaySheet({ open, onClose }: QuickPlaySheetProps) {
       clearMatchFound();
     }
   }, [matchFound, setRoom, router, clearMatchFound]);
-
-  useEffect(() => {
-    setLocale(useSettingsStore.getState().locale ?? null);
-  }, [setLocale]);
 
   const handleFindMatch = useCallback(async () => {
     if (!playerName.trim()) {
